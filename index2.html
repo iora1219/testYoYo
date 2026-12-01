@@ -1,0 +1,3514 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🍬 糖果單字大冒險 🍭</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #FFF5F8 0%, #F3F8FF 50%, #FFFBE6 100%);
+      --card-bg: #FFFFFF;
+      --pink: #FF6B9D;
+      --pink-dark: #E0487B;
+      --pink-light: #FFE3ED;
+      --mint: #38D9A9;
+      --mint-dark: #20B889;
+      --mint-light: #D3F9D8;
+      --lemon: #FFD43B;
+      --lemon-dark: #F59F00;
+      --lemon-light: #FFF3BF;
+      --sky: #4DABF7;
+      --sky-dark: #228BE6;
+      --sky-light: #D0EBFF;
+      --grape: #B197FC;
+      --grape-dark: #845EF7;
+      --grape-light: #E5DBFF;
+      --text-main: #4A3B52;
+      --text-sub: #7E6D87;
+      --border-soft: #F0E1F5;
+      --shadow-candy: 0 8px 20px rgba(180, 120, 170, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      overscroll-behavior-x: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      max-width: 820px;
+      padding: 14px 20px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--pink-dark);
+      text-shadow: 2px 2px 0px #FFF;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      background: #FFF;
+      border: 2.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 6px 13px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-soft);
+      transition: transform 0.1s;
+    }
+    .icon-btn:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    .icon-btn.mission-entry {
+      background: var(--lemon-light);
+      border-color: var(--lemon-dark);
+      color: #5C3C00;
+      box-shadow: 0 3px 0 var(--lemon-dark);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      padding: 10px 16px 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 28px;
+      border: 3px solid #FFF;
+      box-shadow: var(--shadow-candy);
+      padding: 20px 22px;
+      margin-bottom: 14px;
+    }
+
+    .home-mission-status {
+      background: linear-gradient(135deg, #FFF9FC 0%, #F3F8FF 100%);
+      border: 2.5px solid var(--grape-light);
+      border-radius: 22px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .pos-alert-banner {
+      background: #FFF0F3;
+      border: 3px solid var(--pink);
+      border-radius: 22px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      color: #A61E4D;
+      box-shadow: 0 6px 16px rgba(224, 72, 123, 0.16);
+    }
+
+    .pos-alert-title {
+      font-weight: 900;
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pos-alert-list {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      margin: 0;
+      padding-left: 18px;
+      user-select: text;
+    }
+
+    .section-title {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--grape-dark);
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-btn {
+      padding: 10px 18px;
+      border-radius: 20px;
+      border: 2.5px solid var(--border-soft);
+      background: #FFF;
+      color: var(--text-main);
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--border-soft);
+      transition: all 0.12s;
+    }
+
+    .pill-btn.active {
+      background: var(--lemon);
+      border-color: var(--lemon-dark);
+      color: #5C3C00;
+      box-shadow: 0 4px 0 var(--lemon-dark);
+    }
+
+    .pill-btn:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    .lesson-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lesson-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .lesson-chip {
+      padding: 8px 16px;
+      border-radius: 18px;
+      border: 2.5px solid var(--sky-light);
+      background: #F8FCFF;
+      color: var(--sky-dark);
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.12s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lesson-chip.selected {
+      background: var(--sky);
+      border-color: var(--sky-dark);
+      color: #FFF;
+      box-shadow: 0 3px 0 var(--sky-dark);
+    }
+
+    .lesson-chip .badge {
+      background: rgba(255,255,255,0.3);
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+    }
+
+    .count-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--pink-light);
+      padding: 6px 14px;
+      border-radius: 18px;
+      border: 2px solid var(--pink);
+      font-weight: 700;
+    }
+
+    .count-input-wrap input {
+      width: 60px;
+      border: none;
+      background: #FFF;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--pink-dark);
+      padding: 4px;
+      user-select: text;
+    }
+
+    .candy-cta {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #FF7EB3 0%, #FF528E 100%);
+      color: #FFF;
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--pink-dark), 0 10px 20px rgba(255, 82, 142, 0.3);
+      transition: transform 0.1s;
+    }
+
+    .candy-cta:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 var(--pink-dark);
+    }
+
+    .candy-cta:disabled {
+      background: #CCC;
+      box-shadow: 0 5px 0 #999;
+      cursor: not-allowed;
+    }
+
+    .hidden { display: none !important; }
+
+    .official-exam-bar {
+      background: linear-gradient(90deg, #FFF3BF 0%, #FFE8CC 100%);
+      border: 2.5px solid var(--lemon-dark);
+      border-radius: 18px;
+      padding: 8px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      color: #663C00;
+      font-size: 0.95rem;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      height: 18px;
+      background: #EFE6F5;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #FFF;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--mint), var(--sky));
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      font-weight: 900;
+      color: var(--grape-dark);
+      font-size: 1rem;
+      white-space: nowrap;
+    }
+
+    .q-nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 12px;
+      background: rgba(255,255,255,0.75);
+      padding: 8px 10px;
+      border-radius: 20px;
+    }
+
+    .q-num-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      background: #FFF;
+      color: var(--text-sub);
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .q-num-pill.answered {
+      background: var(--mint-light);
+      border-color: var(--mint);
+      color: var(--mint-dark);
+    }
+
+    .q-num-pill.current {
+      background: var(--lemon);
+      border-color: var(--lemon-dark);
+      color: #5C3C00;
+      transform: scale(1.08);
+    }
+
+    .prompt-stage {
+      text-align: center;
+      padding: 16px 14px;
+      background: linear-gradient(180deg, #FFF9FC 0%, #F6F2FF 100%);
+      border-radius: 24px;
+      border: 2.5px dashed var(--grape);
+      margin-bottom: 14px;
+    }
+
+    .chinese-prompt-text {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin: 4px 0 12px;
+      letter-spacing: 1px;
+      word-break: break-word;
+    }
+
+    .speak-btn {
+      background: linear-gradient(180deg, #69DB7C 0%, #38D9A9 100%);
+      border: none;
+      border-radius: 50px;
+      padding: 10px 22px;
+      color: #FFF;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--mint-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.1s;
+    }
+
+    .speak-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--mint-dark);
+    }
+
+    .speak-btn.playing {
+      animation: bounce 0.6s infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .audio-sub-controls {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    .mini-chip {
+      background: #FFF;
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .mini-chip.active {
+      background: var(--grape-light);
+      border-color: var(--grape-dark);
+      color: var(--grape-dark);
+    }
+
+    .step-label {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .word-display-box {
+      background: #FFFDF7;
+      border: 3px solid var(--lemon-dark);
+      border-radius: 22px;
+      min-height: 64px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      box-shadow: inset 0 3px 8px rgba(245, 159, 0, 0.12);
+    }
+
+    .typed-word {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.05rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--text-main);
+      min-height: 40px;
+      word-break: break-all;
+      text-align: center;
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 3px;
+      height: 30px;
+      background: var(--pink);
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .candy-keyboard {
+      width: 100%;
+      background: #F4EBF9;
+      padding: 10px 6px 12px;
+      border-radius: 24px;
+      border: 2.5px solid #E5D4F0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .kb-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .kb-key {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 58px;
+      height: 46px;
+      border: none;
+      border-radius: 13px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.28rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #D5C2E3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.06s;
+      padding: 0;
+      white-space: nowrap;
+    }
+
+    .kb-key:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #D5C2E3;
+      background: var(--lemon-light);
+    }
+
+    .kb-key.special {
+      flex: 1.25 1 0;
+      max-width: 68px;
+      font-size: 1.15rem;
+      background: var(--sky-light);
+      color: var(--sky-dark);
+      box-shadow: 0 4px 0 #91C9F7;
+    }
+
+    .kb-key.token-btn {
+      flex: 1.2 1 0;
+      max-width: 72px;
+      font-size: 0.92rem;
+      background: var(--grape-light);
+      color: var(--grape-dark);
+      box-shadow: 0 4px 0 #C5B2FA;
+    }
+
+    .kb-key.backspace {
+      flex: 1.35 1 0;
+      max-width: 74px;
+      background: var(--pink-light);
+      color: var(--pink-dark);
+      box-shadow: 0 4px 0 #F5A3C0;
+      font-size: 1.22rem;
+    }
+
+    .kb-key.space-key {
+      flex: 2.6 1 0;
+      max-width: 150px;
+      font-size: 1.15rem;
+      background: #FFF;
+      color: var(--text-sub);
+    }
+
+    @media (max-width: 560px) {
+      .container {
+        padding: 8px 10px 24px;
+      }
+      .card {
+        padding: 14px 12px;
+        border-radius: 22px;
+      }
+      .candy-keyboard {
+        padding: 8px 4px 10px;
+        gap: 6px;
+        border-radius: 18px;
+      }
+      .kb-row {
+        gap: 3px;
+      }
+      .kb-key {
+        height: 40px;
+        border-radius: 9px;
+        font-size: 1.05rem;
+        box-shadow: 0 3px 0 #D5C2E3;
+      }
+      .kb-key.special {
+        max-width: 44px;
+        font-size: 1rem;
+        box-shadow: 0 3px 0 #91C9F7;
+      }
+      .kb-key.token-btn {
+        max-width: 46px;
+        font-size: 0.8rem;
+        box-shadow: 0 3px 0 #C5B2FA;
+      }
+      .kb-key.backspace {
+        max-width: 48px;
+        font-size: 1.1rem;
+        box-shadow: 0 3px 0 #F5A3C0;
+      }
+      .kb-key.space-key {
+        max-width: 96px;
+        font-size: 1rem;
+      }
+      .typed-word {
+        font-size: 1.65rem;
+      }
+      .chinese-prompt-text {
+        font-size: 1.7rem;
+      }
+    }
+
+    .pos-section {
+      margin-bottom: 16px;
+    }
+
+    .pos-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .pos-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .pos-btn {
+      padding: 10px 6px;
+      border-radius: 16px;
+      border: 2.5px solid var(--border-soft);
+      background: #FFF;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-soft);
+      transition: all 0.1s;
+      line-height: 1.25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pos-btn .pos-code {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .pos-btn .pos-zh {
+      font-size: 0.78rem;
+      opacity: 0.85;
+    }
+
+    .pos-btn.selected {
+      background: var(--grape);
+      border-color: var(--grape-dark);
+      color: #FFF;
+      box-shadow: 0 3px 0 var(--grape-dark);
+    }
+
+    .pos-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .submit-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-action-btn {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 22px;
+      border: 2.5px solid var(--sky-dark);
+      background: var(--sky-light);
+      color: var(--sky-dark);
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--sky-dark);
+      transition: transform 0.1s;
+    }
+    .nav-action-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--sky-dark);
+    }
+    .nav-action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .draft-item {
+      background: #FAF8FC;
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .draft-item:hover {
+      background: #FFF9E6;
+      border-color: var(--lemon-dark);
+    }
+
+    .draft-item.incomplete {
+      background: #FFF5F7;
+      border-color: #FFC9D9;
+    }
+
+    .draft-tag {
+      font-size: 0.88rem;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .draft-tag.ok {
+      background: var(--mint-light);
+      color: var(--mint-dark);
+    }
+
+    .draft-tag.miss {
+      background: var(--pink-light);
+      color: var(--pink-dark);
+    }
+
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .status-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .day-box {
+      position: relative;
+      background: #FAF8FC;
+      border: 2.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 0.9rem;
+      overflow: hidden;
+      transition: all 0.15s;
+    }
+
+    .day-box.today {
+      border-color: var(--lemon-dark);
+      background: #FFFDF0;
+      box-shadow: 0 4px 12px rgba(245, 159, 0, 0.22);
+    }
+
+    .day-box.done {
+      background: #ECFDF5;
+      border-color: var(--mint-dark);
+      color: #0B5E42;
+    }
+
+    .day-box .today-tag {
+      display: inline-block;
+      background: var(--lemon);
+      color: #5C3C00;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 8px;
+      margin-bottom: 3px;
+    }
+
+    .day-box .pts {
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .pass-stamp {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 1px 8px;
+      border: 2px solid #12B886;
+      border-radius: 8px;
+      color: #087F5B;
+      background: #FFFFFF;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      transform: rotate(-4deg);
+      box-shadow: 0 2px 0 rgba(18, 184, 134, 0.25);
+    }
+
+    .school-score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .school-score-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .score-tier-btn {
+      padding: 12px 8px;
+      border-radius: 18px;
+      border: 2.5px solid var(--border-soft);
+      background: #FFF;
+      cursor: pointer;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 3px 0 var(--border-soft);
+      transition: transform 0.1s;
+    }
+
+    .score-tier-btn:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    .score-tier-btn.plus {
+      border-color: var(--mint);
+      background: #F3FCF6;
+      color: var(--mint-dark);
+    }
+
+    .score-tier-btn.zero {
+      border-color: var(--sky);
+      background: #F8FCFF;
+      color: var(--sky-dark);
+    }
+
+    .score-tier-btn.minus {
+      border-color: var(--pink);
+      background: #FFF5F7;
+      color: var(--pink-dark);
+    }
+
+    .feedback-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(60, 40, 75, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .feedback-card {
+      background: #FFF;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 30px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.22);
+      border: 4px solid var(--mint);
+      animation: popIn 0.22s ease-out;
+    }
+
+    .feedback-card.wrong {
+      border-color: var(--pink);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .pin-input {
+      width: 180px;
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 8px;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 18px;
+      border: 3px solid var(--grape);
+      background: #FAF6FC;
+      color: var(--text-main);
+      margin: 12px 0 18px;
+      user-select: text;
+    }
+
+    .fb-emoji {
+      font-size: 3.4rem;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .fb-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .fb-detail-box {
+      background: #FAF6FC;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 16px;
+      text-align: left;
+      font-size: 1.05rem;
+      line-height: 1.65;
+    }
+
+    .diff-bad {
+      background: #FFD6E0;
+      color: #C92A2A;
+      padding: 1px 5px;
+      border-radius: 6px;
+      text-decoration: line-through;
+      font-weight: 900;
+    }
+
+    .diff-good {
+      background: #D3F9D8;
+      color: #2B8A3E;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 900;
+    }
+
+    .diff-flex {
+      background: var(--lemon-light);
+      color: #8A5300;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 900;
+    }
+
+    .score-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--lemon) 0%, #FFA94D 100%);
+      color: #FFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      box-shadow: 0 8px 0 #E67700;
+      border: 5px solid #FFF;
+    }
+
+    .score-num {
+      font-size: 2.6rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .reward-banner {
+      background: linear-gradient(135deg, #D3F9D8 0%, #FFF3BF 100%);
+      border: 3px solid var(--mint-dark);
+      border-radius: 20px;
+      padding: 12px 16px;
+      margin: 10px 0 14px;
+      font-weight: 900;
+      color: #1B6B50;
+      font-size: 1.08rem;
+    }
+
+    .review-item {
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border: 2px solid #EEE;
+    }
+
+    .review-item.correct {
+      background: #F3FCF6;
+      border-color: #B2F2BB;
+    }
+
+    .review-item.wrong {
+      background: #FFF5F7;
+      border-color: #FFC9D9;
+    }
+
+    .history-card {
+      background: #FAF8FC;
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .wrong-drawer-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFE3EC;
+      color: #C92A2A;
+      border: 2px solid #FF87AB;
+      border-radius: 14px;
+      padding: 6px 13px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .wrong-drawer-toggle.clean {
+      background: #D3F9D8;
+      color: #1B7A43;
+      border-color: #69DB7C;
+      cursor: default;
+    }
+
+    .wrong-drawer-panel {
+      margin-top: 10px;
+      background: #FFFFFF;
+      border: 2px solid #E5D4F0;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wrong-item-card {
+      background: #F8F9FA;
+      border: 1.5px solid #DEE2E6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wrong-item-word {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: #2B2D42;
+      border-bottom: 1px dashed #CED4DA;
+      padding-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ans-pos-pill {
+      display: inline-block;
+      background: #E5DBFF;
+      color: #5F3DC4;
+      border: 1.5px solid #B197FC;
+      border-radius: 8px;
+      padding: 1px 8px;
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+
+    .wrong-item-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .tag-ok {
+      display: inline-block;
+      background: #D3F9D8;
+      color: #18643B;
+      border: 1.5px solid #51CF66;
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    .tag-err {
+      display: inline-block;
+      background: #FFE3E3;
+      color: #C92A2A;
+      border: 1.5px solid #FF6B6B;
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    .reward-log-card {
+      background: #F9FFF9;
+      border: 2px solid #B2F2BB;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+    }
+
+    .reward-log-card.penalty {
+      background: #FFF5F7;
+      border-color: #FFC9D9;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .score-badge {
+      padding: 4px 12px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .score-high { background: var(--mint-light); color: var(--mint-dark); }
+    .score-mid  { background: var(--lemon-light); color: #9C6500; }
+    .score-low  { background: var(--pink-light); color: var(--pink-dark); }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #4A3B52;
+      color: #FFF;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      z-index: 200;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">🍬 糖果單字大冒險 🍭</div>
+    <div class="header-actions">
+      <button class="icon-btn mission-entry" onclick="requestPinForMission()">🎯 週考任務</button>
+      <button class="icon-btn" onclick="openHistoryView()">🏆 成績紀錄</button>
+      <button class="icon-btn" onclick="syncFromCloud()">🔄 同步題庫</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <div id="pos-alert-banner" class="pos-alert-banner hidden">
+      <div class="pos-alert-title">
+        <span>⚠️ 題庫發現未定義的詞性代碼：</span>
+        <button class="mini-chip" onclick="document.getElementById('pos-alert-banner').classList.add('hidden')">關閉</button>
+      </div>
+      <ul id="pos-alert-list" class="pos-alert-list"></ul>
+    </div>
+
+    <div id="setup-view">
+      <div class="home-mission-status" id="home-weekly-status">
+        <div>
+          <span style="color:var(--grape-dark);">📅 本週考試狀態：</span>
+          <span id="home-mission-summary">載入中...</span>
+        </div>
+        <button class="mini-chip" onclick="requestPinForMission()">⚙️ 設定/進入</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🧒 挑戰者</div>
+        <div class="pill-group" id="student-group">
+          <button class="pill-btn active" data-student="哥哥" onclick="selectStudent(this)">👦 哥哥</button>
+          <button class="pill-btn" data-student="妹妹" onclick="selectStudent(this)">👧 妹妹</button>
+          <button class="pill-btn" data-student="練習" onclick="selectStudent(this)">⭐ 自由練習</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="lesson-toolbar">
+          <div class="section-title" style="margin:0;">📚 選擇課別</div>
+          <div style="display:flex; gap:6px;">
+            <button class="mini-chip" onclick="toggleAllLessons(true)">✅ 全選</button>
+            <button class="mini-chip" onclick="toggleAllLessons(false)">🧹 全不選</button>
+          </div>
+        </div>
+        <div class="lesson-grid" id="lesson-grid"></div>
+        <div style="margin-top:10px; font-size:0.92rem; color:var(--text-sub); font-weight:700;" id="selected-summary">
+          已選：0 課（0 題）
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">📝 批改模式</div>
+        <div class="pill-group">
+          <button class="pill-btn active" id="grading-instant" onclick="setGradingMode('instant')">⚡ 測驗模式</button>
+          <button class="pill-btn" id="grading-paper" onclick="setGradingMode('paper')">📄 考卷模式</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🎯 出題範圍</div>
+        <div class="pill-group">
+          <button class="pill-btn active" id="scope-all" onclick="setScopeMode('all')">📖 範圍全考</button>
+          <button class="pill-btn" id="scope-random" onclick="setScopeMode('random')">🎲 隨機抽考</button>
+          <div class="count-input-wrap hidden" id="random-count-wrap">
+            <span>抽考</span>
+            <input type="number" id="random-count" value="10" min="1" max="200" onchange="saveSetupState()" />
+            <span>題</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="candy-cta" id="start-btn" onclick="startQuiz()">🚀 開始練習！</button>
+    </div>
+
+    <div id="mission-view" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+          <div class="section-title" style="margin:0; font-size:1.25rem;">🎯 週三單字小考任務</div>
+          <button class="icon-btn" onclick="backToHome()">🏠 回首頁</button>
+        </div>
+
+        <div style="background:#FAF6FC; border-radius:20px; padding:14px 16px; margin-bottom:14px; border:2px solid var(--border-soft);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div>
+              <span style="font-weight:900; color:var(--grape-dark); font-size:1.05rem;" id="mission-week-label">本週週期：載入中...</span>
+              <span style="margin-left:8px; font-size:0.9rem; font-weight:700; color:var(--text-sub);" id="mission-deadline-label"></span>
+            </div>
+            <button class="mini-chip" id="mission-active-toggle" onclick="toggleMissionActive()">🟢 本週有考試</button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <div style="font-size:0.95rem; font-weight:700;" id="mission-current-lessons">
+              目前範圍：尚未設定
+            </div>
+            <div style="font-size:0.88rem; font-weight:900; color:#B45309; background:#FEF3C7; padding:3px 10px; border-radius:10px;" id="mission-today-stage-badge">
+              📍 今日階段：計算中...
+            </div>
+          </div>
+
+          <div class="status-strip" id="mission-day-strip">
+            <div class="day-box" id="day-box-sat">
+              <div class="today-tag hidden" id="today-tag-sat">📍 今天</div>
+              <div>週六</div>
+              <div class="pts">+20分</div>
+              <div class="pass-stamp hidden" id="pass-stamp-sat">PASS</div>
+            </div>
+            <div class="day-box" id="day-box-sun">
+              <div class="today-tag hidden" id="today-tag-sun">📍 今天</div>
+              <div>週日</div>
+              <div class="pts">+20分</div>
+              <div class="pass-stamp hidden" id="pass-stamp-sun">PASS</div>
+            </div>
+            <div class="day-box" id="day-box-mon">
+              <div class="today-tag hidden" id="today-tag-mon">📍 今天</div>
+              <div>週一</div>
+              <div class="pts">+10分</div>
+              <div class="pass-stamp hidden" id="pass-stamp-mon">PASS</div>
+            </div>
+            <div class="day-box" id="day-box-tue">
+              <div class="today-tag hidden" id="today-tag-tue">📍 今天</div>
+              <div>週二 21:30前</div>
+              <div class="pts">+0分 (保底)</div>
+              <div class="pass-stamp hidden" id="pass-stamp-tue">PASS</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <div class="lesson-toolbar">
+            <div class="section-title" style="margin:0;">📚 設定本週考試範圍</div>
+            <button class="mini-chip" style="background:var(--sky-light); color:var(--sky-dark); border-color:var(--sky);" onclick="saveWeeklyMissionLessons()">💾 儲存範圍</button>
+          </div>
+          <div class="lesson-grid" id="mission-lesson-grid"></div>
+        </div>
+
+        <button class="candy-cta" id="start-official-btn" onclick="startOfficialWeeklyExam()">🔥 立刻考試（全對同步 GamePass）</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="font-size:1.15rem;">🏫 週三「學校」考試成績登記（同步 GamePass）</div>
+        <div class="school-score-grid">
+          <button class="score-tier-btn plus" onclick="submitSchoolExamResult(0, 60)">
+            <div style="font-size:1.05rem;">🏆 全對</div>
+            <div style="font-size:1.2rem; margin-top:2px;">+60 分</div>
+          </button>
+          <button class="score-tier-btn plus" onclick="submitSchoolExamResult(1, 20)">
+            <div style="font-size:1.05rem;">✨ 錯 1 題</div>
+            <div style="font-size:1.2rem; margin-top:2px;">+20 分</div>
+          </button>
+          <button class="score-tier-btn zero" onclick="submitSchoolExamResult(2, 0)">
+            <div style="font-size:1.05rem;">👌 錯 2 題</div>
+            <div style="font-size:1.2rem; margin-top:2px;">0 分</div>
+          </button>
+          <button class="score-tier-btn minus" onclick="submitSchoolExamResult(3, -20)">
+            <div style="font-size:1.05rem;">⚠️ 錯 3 題</div>
+            <div style="font-size:1.2rem; margin-top:2px;">-20 分</div>
+          </button>
+          <button class="score-tier-btn minus" onclick="submitSchoolExamResult(4, -40)">
+            <div style="font-size:1.05rem;">🚨 錯 4 題</div>
+            <div style="font-size:1.2rem; margin-top:2px;">-40 分</div>
+          </button>
+          <button class="score-tier-btn minus" onclick="submitSchoolExamResult(5, -60)">
+            <div style="font-size:1.05rem;">💥 全錯</div>
+            <div style="font-size:1.2rem; margin-top:2px;">-60 分</div>
+          </button>
+        </div>
+        <div id="school-sync-status" style="margin-top:10px; font-size:0.92rem; font-weight:700; text-align:center;"></div>
+      </div>
+    </div>
+
+    <div id="quiz-view" class="hidden">
+      <div id="official-exam-bar" class="official-exam-bar hidden">
+        <span>🛡️ 正式週考計分中（離開或重整將自動作廢）</span>
+        <span id="official-reward-hint">今日全對獎勵：+20分</span>
+      </div>
+
+      <div class="quiz-top-bar">
+        <button class="icon-btn" onclick="abortQuiz()">🏠 回首頁</button>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-text" id="progress-text">1 / 10</div>
+      </div>
+
+      <div id="q-nav-strip" class="q-nav-strip hidden"></div>
+
+      <div class="card" style="padding: 18px;">
+        <div class="prompt-stage">
+          <div style="font-size:0.88rem; font-weight:700; color:var(--grape-dark);" id="current-lesson-tag">Unit 1</div>
+          <div class="chinese-prompt-text" id="chinese-prompt-text">蘋果</div>
+          <button class="speak-btn" id="speak-btn" onclick="speakCurrentChinese()">
+            🔊 再念一次
+          </button>
+          <div class="audio-sub-controls">
+            <span>語速：</span>
+            <button class="mini-chip" id="rate-slow" onclick="setSpeechRate(0.75)">🐢 慢速</button>
+            <button class="mini-chip active" id="rate-normal" onclick="setSpeechRate(1.0)">🐇 正常</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="step-label"><span>✏️ 1. 拼出英文單字</span></span>
+          <div class="word-display-box">
+            <div class="typed-word" id="typed-word"></div>
+          </div>
+        </div>
+
+        <div class="candy-keyboard" id="candy-keyboard">
+          <div class="kb-row">
+            <button class="kb-key" onclick="pressKey('q')">q</button>
+            <button class="kb-key" onclick="pressKey('w')">w</button>
+            <button class="kb-key" onclick="pressKey('e')">e</button>
+            <button class="kb-key" onclick="pressKey('r')">r</button>
+            <button class="kb-key" onclick="pressKey('t')">t</button>
+            <button class="kb-key" onclick="pressKey('y')">y</button>
+            <button class="kb-key" onclick="pressKey('u')">u</button>
+            <button class="kb-key" onclick="pressKey('i')">i</button>
+            <button class="kb-key" onclick="pressKey('o')">o</button>
+            <button class="kb-key" onclick="pressKey('p')">p</button>
+          </div>
+          <div class="kb-row">
+            <button class="kb-key" onclick="pressKey('a')">a</button>
+            <button class="kb-key" onclick="pressKey('s')">s</button>
+            <button class="kb-key" onclick="pressKey('d')">d</button>
+            <button class="kb-key" onclick="pressKey('f')">f</button>
+            <button class="kb-key" onclick="pressKey('g')">g</button>
+            <button class="kb-key" onclick="pressKey('h')">h</button>
+            <button class="kb-key" onclick="pressKey('j')">j</button>
+            <button class="kb-key" onclick="pressKey('k')">k</button>
+            <button class="kb-key" onclick="pressKey('l')">l</button>
+          </div>
+          <div class="kb-row">
+            <button class="kb-key special" id="caps-btn" onclick="toggleCaps()">⇧</button>
+            <button class="kb-key" onclick="pressKey('z')">z</button>
+            <button class="kb-key" onclick="pressKey('x')">x</button>
+            <button class="kb-key" onclick="pressKey('c')">c</button>
+            <button class="kb-key" onclick="pressKey('v')">v</button>
+            <button class="kb-key" onclick="pressKey('b')">b</button>
+            <button class="kb-key" onclick="pressKey('n')">n</button>
+            <button class="kb-key" onclick="pressKey('m')">m</button>
+            <button class="kb-key backspace" onclick="pressBackspace()">⌫</button>
+          </div>
+          <div class="kb-row">
+            <button class="kb-key token-btn" onclick="pressToken('ST')">ST</button>
+            <button class="kb-key token-btn" onclick="pressToken('SB')">SB</button>
+            <button class="kb-key special" onclick="pressKey('/')">/</button>
+            <button class="kb-key special" onclick="pressKey('-')">-</button>
+            <button class="kb-key special" onclick="pressKey(''')">'</button>
+            <button class="kb-key space-key" onclick="pressKey(' ')">␣</button>
+            <button class="kb-key special" onclick="clearTyped()">🗑️</button>
+          </div>
+        </div>
+
+        <div class="pos-section">
+          <div class="step-label">
+            <span>🏷️ 2. 選擇詞性（可複選）</span>
+            <span id="selected-pos-preview" style="font-size:0.88rem; color:var(--grape-dark);"></span>
+          </div>
+          <div class="pos-grid" id="pos-grid"></div>
+        </div>
+
+        <div class="submit-row" id="instant-actions">
+          <button class="candy-cta" onclick="submitInstantAnswer()">✨ 送出答案 ✨</button>
+        </div>
+
+        <div class="submit-row hidden" id="paper-actions">
+          <button class="nav-action-btn" id="prev-q-btn" onclick="movePaperQuestion(-1)">⬅️ 上一題</button>
+          <button class="nav-action-btn" id="next-q-btn" onclick="movePaperQuestion(1)">下一題 ➡️</button>
+          <button class="candy-cta hidden" style="flex:1.4;" id="submit-paper-btn" onclick="goToPaperReview()">📮 交卷</button>
+        </div>
+
+        <div class="submit-row hidden" id="paper-edit-actions">
+          <button class="candy-cta" style="background:linear-gradient(180deg, #38D9A9, #20B889); box-shadow:0 6px 0 #12805E;" onclick="returnToPaperReview()">✅ 修改完成，回檢查清單</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="paper-review-view" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+          <div class="section-title" style="margin:0; font-size:1.22rem;">🔍 交卷前檢查清單</div>
+          <span id="checklist-summary" style="font-size:0.95rem; font-weight:900;"></span>
+        </div>
+
+        <div id="draft-checklist-items" style="margin-bottom:18px;"></div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="nav-action-btn" style="flex:1;" onclick="backToLastQuestionFromReview()">⬅️ 回最後一題</button>
+          <button class="candy-cta" style="flex:1.6;" onclick="confirmFinalPaperSubmit()">🚀 確定交卷看成績！</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="result-view" class="hidden">
+      <div class="card" style="text-align:center;">
+        <div class="score-circle">
+          <div style="font-size:0.9rem; font-weight:700;">本次得分</div>
+          <div class="score-num" id="final-score">100</div>
+        </div>
+        <h2 style="margin:4px 0; color:var(--pink-dark);" id="result-comment">太棒了！全對過關！🎉</h2>
+        <p style="color:var(--text-sub); font-weight:700; margin-top:4px;" id="result-stats">
+          答對 10 / 10 題 ｜ 耗時 1 分鐘
+        </p>
+
+        <div id="gamepass-reward-banner" class="reward-banner hidden"></div>
+
+        <div id="sync-status" style="font-size:0.9rem; font-weight:700; color:var(--mint-dark); margin-bottom:14px;"></div>
+
+        <div style="text-align:left; margin-top:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div class="section-title" style="margin:0; color:var(--grape-dark);" id="review-list-title">📋 作答明細：</div>
+            <button class="mini-chip" id="toggle-all-review-btn" onclick="toggleReviewFilter()">顯示全部題目</button>
+          </div>
+          <div id="review-list"></div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
+          <button class="candy-cta" style="flex:1; background:linear-gradient(180deg, #4DABF7, #228BE6); box-shadow:0 6px 0 #1864AB;" id="retry-wrong-btn" onclick="retryWrongOnly()">🔥 重考錯題</button>
+          <button class="candy-cta" style="flex:1; background:linear-gradient(180deg, #B197FC, #845EF7); box-shadow:0 6px 0 #5F3DC4;" onclick="openHistoryView()">🏆 看歷史成績</button>
+          <button class="candy-cta" style="flex:1;" onclick="backToHome()">🏠 回首頁</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="history-view" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+          <div class="section-title" style="margin:0; font-size:1.25rem;">🏆 歷史考試成績紀錄</div>
+          <div style="display:flex; gap:8px;">
+            <button class="mini-chip" onclick="loadHistoryRecords(true)">🔄 重新整理</button>
+            <button class="icon-btn" onclick="backToHome()">🏠 回首頁</button>
+          </div>
+        </div>
+
+        <div class="pill-group" style="margin-bottom:14px;" id="history-filter-group">
+          <button class="mini-chip active" data-filter="ALL" onclick="filterHistory('ALL', this)">全部</button>
+          <button class="mini-chip" data-filter="哥哥" onclick="filterHistory('哥哥', this)">👦 哥哥</button>
+          <button class="mini-chip" data-filter="妹妹" onclick="filterHistory('妹妹', this)">👧 妹妹</button>
+          <button class="mini-chip" data-filter="練習" onclick="filterHistory('練習', this)">⭐ 自由練習</button>
+        </div>
+
+        <div id="history-list"></div>
+
+        <div style="margin-top:20px; padding-top:16px; border-top:2.5px dashed var(--border-soft);">
+          <div class="section-title" style="font-size:1.15rem; margin-bottom:10px;">🎁 發放 / 扣分紀錄（近 2 個月）</div>
+          <div id="reward-history-list"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 家長密碼輸入彈窗 -->
+  <div id="pin-overlay" class="feedback-overlay hidden">
+    <div class="feedback-card" style="border-color:var(--grape); max-width:360px;">
+      <div style="font-size:2.6rem;">🔐</div>
+      <div style="font-size:1.3rem; font-weight:900; color:var(--grape-dark); margin-top:4px;">請輸入家長密碼</div>
+      <input type="password" id="parent-pin-input" class="pin-input" maxlength="8" inputmode="numeric" placeholder="••••" onkeydown="if(event.key==='Enter') verifyParentPin()" />
+      <div style="display:flex; gap:10px;">
+        <button class="pill-btn" style="flex:1;" onclick="closePinModal()">取消</button>
+        <button class="candy-cta" style="flex:1.4; padding:11px; font-size:1.1rem;" onclick="verifyParentPin()">解鎖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 正式週考：防止手滑返回／離開確認彈窗 -->
+  <div id="exit-guard-overlay" class="feedback-overlay hidden">
+    <div class="feedback-card wrong" style="max-width:380px;">
+      <div style="font-size:2.8rem;">🛑</div>
+      <div style="font-size:1.32rem; font-weight:900; color:var(--pink-dark); margin:6px 0;">確定要離開正式週考嗎？</div>
+      <div style="font-size:0.95rem; color:var(--text-sub); line-height:1.55; margin-bottom:18px;">
+        正式週考進行中若離開，<b>本場成績將直接作廢</b>，且必須重新找家長輸入密碼才能再考！
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="candy-cta" style="flex:1.4; padding:12px; font-size:1.08rem; background:linear-gradient(180deg, #38D9A9, #20B889); box-shadow:0 5px 0 #12805E;" onclick="stayInOfficialExam()">繼續考試</button>
+        <button class="pill-btn" style="flex:1; border-color:var(--pink); color:var(--pink-dark);" onclick="confirmAbortOfficialExam()">作廢離開</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 測驗模式：單題即時回饋彈窗 -->
+  <div id="feedback-overlay" class="feedback-overlay hidden">
+    <div class="feedback-card" id="feedback-card">
+      <div class="fb-emoji" id="fb-emoji">🎉</div>
+      <div class="fb-title" id="fb-title">答對囉！</div>
+      <div class="fb-detail-box" id="fb-detail-box"></div>
+      <div style="display:flex; gap:10px;">
+        <button class="pill-btn" style="flex:1;" onclick="speakEnglishWord(quizQueue[currentIndex].word)">🔊 聽發音</button>
+        <button class="candy-cta" style="flex:2; padding:12px; font-size:1.15rem;" onclick="nextInstantQuestion()">下一題 ➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxiN6OnlASxQH81x_3QqYG-jZDV4d5sIKEFbQMFY1Q_0bmIvq5amY7juu52qQUGFKNc/exec";
+    const IS_GAS_ENV = (typeof google !== "undefined" && google.script && google.script.run);
+    const DEFAULT_PARENT_PIN = "1219";
+
+    const DEFAULT_WORDS = [
+      { id: 1, lesson: "UNIT 55", word: "to shout", pos: "v", chinese: "大叫" },
+      { id: 2, lesson: "UNIT 55", word: "look for ST/SB", pos: "v phr", chinese: "尋找" },
+      { id: 3, lesson: "UNIT 55", word: "a schedule", pos: "cn", chinese: "一個時間表" }
+    ];
+
+    const POS_ZH_MAP = {
+      "cn": "可數名詞", "n": "名詞", "ucn": "不可數名詞", "pcn": "複數名詞", "name": "專有名詞",
+      "v": "動詞", "pv": "過去分詞/動詞變化", "pv hv": "過去式/過去分詞", "vi": "不及物動詞", "vt": "及物動詞", "aux": "助動詞", "modal": "情態助動詞",
+      "adj": "形容詞", "adv": "副詞", "prep": "介系詞", "pron": "代名詞", "conj": "連接詞",
+      "v phr": "動詞片語", "adj phr": "形容詞片語", "adv phr": "副詞片語",
+      "cn phr": "可數名詞片語", "n phr": "名詞片語", "ucn phr": "不可數名詞片語", "pcn phr": "複數名詞片語",
+      "prep phr": "介系詞片語", "conj phr": "連接詞片語", "phr": "片語",
+      "sent": "句型", "idiom": "慣用語",
+      "art": "冠詞", "det": "限定詞", "num": "數詞", "interj": "感嘆詞"
+    };
+
+    const POS_ORDER = [
+      "cn", "n", "ucn", "pcn", "name",
+      "v", "pv", "pv hv", "vi", "vt", "aux", "modal",
+      "adj", "adv", "prep", "pron", "conj",
+      "v phr", "adj phr", "adv phr", "cn phr", "n phr", "ucn phr", "pcn phr", "prep phr", "conj phr", "phr",
+      "sent", "idiom",
+      "art", "det", "num", "interj"
+    ];
+
+    function normalizePosCode(raw) {
+      return String(raw || "").trim().replace(/[()（）.。]/g, "").replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function splitPosTokens(rawPos) {
+      if (Array.isArray(rawPos)) {
+        return Array.from(new Set(rawPos.map(normalizePosCode).filter(Boolean)));
+      }
+      const parts = String(rawPos || "").split(/[\/／、,，]+/).map(p => normalizePosCode(p)).filter(Boolean);
+      return Array.from(new Set(parts));
+    }
+
+    function sortPosList(list) {
+      return [...list].sort((a, b) => {
+        const ia = POS_ORDER.indexOf(normalizePosCode(a));
+        const ib = POS_ORDER.indexOf(normalizePosCode(b));
+        if (ia === -1 && ib === -1) return a.localeCompare(b);
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
+    }
+
+    function formatPosListDisplay(posInput, withZh = false) {
+      const tokens = sortPosList(splitPosTokens(posInput));
+      if (tokens.length === 0) return "";
+      if (!withZh) return tokens.join(" + ");
+      return tokens.map(t => {
+        const zh = POS_ZH_MAP[t] || "未定義詞性";
+        return `${t}(${zh})`;
+      }).join(" + ");
+    }
+
+    function isPosSetEqual(userPosArr, targetRawPos) {
+      const uSet = new Set(splitPosTokens(userPosArr));
+      const tSet = new Set(splitPosTokens(targetRawPos));
+      if (uSet.size === 0 || uSet.size !== tSet.size) return false;
+      for (const item of tSet) {
+        if (!uSet.has(item)) return false;
+      }
+      return true;
+    }
+
+    function validateUnknownPosInBank() {
+      const unknownMap = new Map();
+      wordBank.forEach(w => {
+        const tokens = splitPosTokens(w.pos);
+        if (tokens.length === 0) {
+          const key = "（空白詞性）";
+          if (!unknownMap.has(key)) unknownMap.set(key, []);
+          unknownMap.get(key).push(w);
+          return;
+        }
+        tokens.forEach(t => {
+          if (!POS_ZH_MAP[t]) {
+            if (!unknownMap.has(t)) unknownMap.set(t, []);
+            unknownMap.get(t).push(w);
+          }
+        });
+      });
+
+      const banner = document.getElementById("pos-alert-banner");
+      const listEl = document.getElementById("pos-alert-list");
+
+      if (unknownMap.size === 0) {
+        banner.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+
+      const lines = [];
+      unknownMap.forEach((items, code) => {
+        const sampleWords = items.slice(0, 5).map(i => `ID:${i.id} [${i.lesson}] ${i.word}`).join("、");
+        const more = items.length > 5 ? ` ...等共 ${items.length} 題` : "";
+        lines.push(`<li><b>詞性代碼「${escapeHtml(code)}」未定義</b>（出現在：${escapeHtml(sampleWords)}${more}）</li>`);
+      });
+
+      listEl.innerHTML = lines.join("");
+      banner.classList.remove("hidden");
+    }
+
+    const WEEKDAYS_ZH = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+
+    function appendWeekday(dateStr) {
+      let s = String(dateStr || "").trim();
+      if (!s) return "";
+
+      s = s.replace(/[\(（]?(?:週|星期)[日一二三四五六][\)）]?/g, "").replace(/\s+/g, " ").trim();
+
+      const m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s]+(\d{1,2}:\d{2})(?::\d{2})?)?$/);
+      if (!m) return s;
+
+      const year = Number(m[1]);
+      const month = Number(m[2]);
+      const day = Number(m[3]);
+      const hm = m[4] ? m[4].padStart(5, "0") : "";
+
+      const utcDay = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+      const w = WEEKDAYS_ZH[utcDay];
+      const ymd = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+      return hm ? `${ymd} (${w}) ${hm}` : `${ymd} (${w})`;
+    }
+
+    function formatNowWithWeekday() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const w = WEEKDAYS_ZH[d.getDay()];
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} (${w}) ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatDurationMinutes(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      if (s === 0) return "0 分鐘";
+      const mins = Math.max(1, Math.round(s / 60));
+      return `${mins} 分鐘`;
+    }
+
+    function cleanPunctuationForCompare(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/\.{2,}|…+/g, " ")
+        .replace(/[\(（][^\)）]*[\)）]/g, " ")
+        .replace(/[\(\)（）]/g, " ")
+        .replace(/[\/／]+/g, " ")
+        .replace(/[.]+$/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function normalizeForMatch(str) {
+      return String(str || "")
+        .trim()
+        .replace(/\.{2,}|…+/g, " ")
+        .replace(/\s+/g, " ")
+        .replace(/ s\s*\/\s*b /gi, "sb")
+        .replace(/ s\s*\/\s*t /gi, "st")
+        .replace(/[.]+$/g, "")
+        .toLowerCase();
+    }
+
+    function expandTargetCandidates(targetWord) {
+      const raw = String(targetWord || "").trim().replace(/\s+/g, " ");
+      const candidates = new Set();
+
+      const addForms = (s) => {
+        const base = String(s || "").trim().replace(/\s+/g, " ");
+        if (!base) return;
+        candidates.add(normalizeForMatch(base));
+        candidates.add(cleanPunctuationForCompare(base));
+        candidates.add(cleanPunctuationForCompare(base).replace(/\s+/g, ""));
+      };
+
+      addForms(raw);
+
+      const withoutEllipsis = raw.replace(/\.{2,}|…+/g, " ").replace(/\s+/g, " ").trim();
+      addForms(withoutEllipsis);
+
+      const withoutParenContent = withoutEllipsis.replace(/[\(（][^\)）]*[\)）]/g, " ").replace(/\s+/g, " ").trim();
+      const unwrappedParenText = withoutEllipsis.replace(/[\(（]([^\)）]*)[\)）]/g, " $1 ").replace(/\s+/g, " ").trim();
+      addForms(withoutParenContent);
+      addForms(unwrappedParenText);
+
+      const slashSources = [raw, withoutEllipsis, withoutParenContent, unwrappedParenText];
+      slashSources.forEach(src => {
+        if (/[\/／]/.test(src)) {
+          const parts = src.split(/[\/／]+/).map(p => p.trim()).filter(Boolean);
+          parts.forEach(p => addForms(p));
+
+          const tokens = src.split(/\s+/);
+          if (tokens.length > 1 && /[\/／]/.test(tokens[tokens.length - 1])) {
+            const prefix = tokens.slice(0, -1).join(" ");
+            tokens[tokens.length - 1].split(/[\/／]+/).map(p => p.trim()).filter(Boolean).forEach(tail => {
+              addForms(`${prefix} ${tail}`);
+            });
+          }
+        }
+      });
+
+      return Array.from(candidates).filter(Boolean);
+    }
+
+    function checkWordMatch(userInput, targetWord) {
+      const rawUser = String(userInput || "").trim().replace(/\s+/g, " ");
+      const rawTarget = String(targetWord || "").trim().replace(/\s+/g, " ");
+
+      const normUser = normalizeForMatch(rawUser);
+      const normTarget = normalizeForMatch(rawTarget);
+
+      if (normUser === normTarget) {
+        return { matched: true, flexible: false };
+      }
+
+      const candidateSet = new Set(expandTargetCandidates(rawTarget));
+      const userForms = [
+        normUser,
+        cleanPunctuationForCompare(rawUser),
+        cleanPunctuationForCompare(rawUser).replace(/\s+/g, "")
+      ].filter(Boolean);
+
+      if (userForms.some(uf => candidateSet.has(uf))) {
+        return { matched: true, flexible: true };
+      }
+
+      const stripAffixes = (s) => cleanPunctuationForCompare(
+        String(s || "").replace(/^(to|a|an|the)\s+/i, "")
+      );
+
+      const coreUser = stripAffixes(rawUser);
+      const coreTargets = Array.from(candidateSet).map(c => stripAffixes(c)).filter(Boolean);
+
+      if (coreUser.length > 0 && coreTargets.includes(coreUser)) {
+        return { matched: true, flexible: true };
+      }
+
+      return { matched: false, flexible: false };
+    }
+
+    function compareLessonName(a, b) {
+      const sa = String(a || "").trim();
+      const sb = String(b || "").trim();
+      const tokenRegex = /(\d+|\D+)/g;
+      const pa = sa.match(tokenRegex) || [sa];
+      const pb = sb.match(tokenRegex) || [sb];
+      const len = Math.max(pa.length, pb.length);
+
+      for (let i = 0; i < len; i++) {
+        if (pa[i] === undefined) return -1;
+        if (pb[i] === undefined) return 1;
+        const isNumA = /^\d+$/.test(pa[i]);
+        const isNumB = /^\d+$/.test(pb[i]);
+
+        if (isNumA && isNumB) {
+          const diff = Number(pa[i]) - Number(pb[i]);
+          if (diff !== 0) return diff;
+        } else if (pa[i] !== pb[i]) {
+          return pa[i].localeCompare(pb[i], ["zh-TW", "en"], { sensitivity: "base" });
+        }
+      }
+      return 0;
+    }
+
+    // 查詢題庫取得該單字對應的正確詞性（若含多個詞性則以 / 串接）
+    function findCorrectPosForWord(wordText) {
+      const target = String(wordText || "").trim().toLowerCase();
+      if (!target || !Array.isArray(wordBank)) return "";
+      const found = wordBank.find(w => String(w.word || "").trim().toLowerCase() === target);
+      if (!found || !found.pos) return "";
+      const tokens = sortPosList(splitPosTokens(found.pos));
+      return tokens.join(" / ");
+    }
+
+    function parseWrongDetailItem(rawEntry) {
+      const s = String(rawEntry || "").trim();
+      const m = s.match(/^(.+?)\(\s*拼\s*:\s*(.+?)\s*\/\s*詞性\s*:\s*(.+?)\s*\)$/);
+      if (!m) {
+        return { word: s, spellText: "", spellOk: false, posText: "", posOk: false, ansPos: "", raw: s };
+      }
+      const word = m[1].trim();
+      const spellRaw = m[2].trim();
+      const posRaw = m[3].trim();
+      const spellOk = (spellRaw === "✓" || spellRaw === "✔" || spellRaw === "對");
+      const posOk = (posRaw === "✓" || posRaw === "✔" || posRaw === "對");
+      const ansPos = findCorrectPosForWord(word);
+      return {
+        word,
+        spellText: spellOk ? "拼字正確" : `你拼：${spellRaw}`,
+        spellOk,
+        posText: posOk ? "詞性正確" : `你選：${posRaw}`,
+        posOk,
+        ansPos,
+        raw: s
+      };
+    }
+
+    function parseWrongDetailsList(wrongDetailsStr) {
+      const raw = String(wrongDetailsStr || "").trim();
+      if (!raw || raw === "無") return [];
+
+      const items = [];
+      const regex = /([^,]+?\([^)]+\))(?=\s*,\s*[^,]+?\([^)]+\)|\s*$)/g;
+      let match;
+      while ((match = regex.exec(raw)) !== null) {
+        items.push(match[1].trim());
+      }
+      if (items.length > 0) return items;
+      return raw.split(",").map(s => s.trim()).filter(Boolean);
+    }
+
+    function toggleHistoryDrawer(panelId, btnEl) {
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      const isHidden = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !isHidden);
+      if (btnEl) {
+        const countText = btnEl.dataset.countText || "";
+        btnEl.textContent = isHidden ? `▾ 收合${countText}` : `▸ 展開${countText}`;
+      }
+    }
+
+    let wordBank = JSON.parse(localStorage.getItem("candy_vocab_cache") || "null") || DEFAULT_WORDS;
+    let localRecords = JSON.parse(localStorage.getItem("candy_exam_records") || "[]");
+    let localRewardLogs = JSON.parse(localStorage.getItem("candy_reward_logs") || "[]");
+    let cloudRecords = [];
+    let cloudRewardLogs = [];
+    let historyFilter = "ALL";
+
+    let selectedStudent = "哥哥";
+    let selectedLessons = new Set();
+    let gradingMode = "instant";
+    let scopeMode = "all";
+    let speechRate = 1.0;
+
+    let weeklyMission = {
+      weekId: "",
+      wednesdayDate: "",
+      tuesdayDeadline: "",
+      lessons: [],
+      isActive: true,
+      claimedDays: {},
+      passedThisWeek: false,
+      schoolRecorded: false
+    };
+    let missionDraftLessons = new Set();
+    let isOfficialExam = false;
+    let currentExamId = "";
+
+    let activeView = "setup";
+    let isEditingFromReview = false;
+    let quizQueue = [];
+    let activePosOptions = [];
+    let currentIndex = 0;
+    let currentQStartIndex = 0;
+    let backStepUsedInCurrentQ = false;
+    let paperDrafts = [];
+    let typedText = "";
+    let selectedPosSet = new Set();
+    let isUpperCase = false;
+    let quizStartTime = 0;
+    let quizResults = [];
+    let showAllReview = false;
+
+    function armOfficialExamGuard() {
+      if (window.history && window.history.pushState) {
+        try {
+          window.history.pushState({ candyExamGuard: Date.now() }, "", window.location.href);
+        } catch (e) {}
+      }
+    }
+
+    function showExitGuardModal() {
+      document.getElementById("exit-guard-overlay").classList.remove("hidden");
+    }
+
+    function stayInOfficialExam() {
+      document.getElementById("exit-guard-overlay").classList.add("hidden");
+      armOfficialExamGuard();
+    }
+
+    function confirmAbortOfficialExam() {
+      document.getElementById("exit-guard-overlay").classList.add("hidden");
+      window.speechSynthesis.cancel();
+      isOfficialExam = false;
+      activeView = "setup";
+      sessionStorage.removeItem("candy_quiz_session");
+      hideAllViews();
+      document.getElementById("setup-view").classList.remove("hidden");
+      refreshHomeWeeklyStatus();
+      showToast("⚠️ 正式週考已作廢，請重新找家長解鎖");
+    }
+
+    window.addEventListener("popstate", () => {
+      if (isOfficialExam && (activeView === "quiz" || activeView === "paper-review")) {
+        armOfficialExamGuard();
+        showExitGuardModal();
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (isOfficialExam && (activeView === "quiz" || activeView === "paper-review")) {
+        e.preventDefault();
+        e.returnValue = "正式週考進行中，離開將作廢！";
+        return e.returnValue;
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (activeView !== "quiz") return;
+      if (document.getElementById("pin-overlay") && !document.getElementById("pin-overlay").classList.contains("hidden")) return;
+      if (document.getElementById("exit-guard-overlay") && !document.getElementById("exit-guard-overlay").classList.contains("hidden")) return;
+
+      const key = e.key;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (/^[a-zA-Z]$/.test(key)) {
+        e.preventDefault();
+        pressKey(key);
+      } else if (key === " " || key === "Spacebar") {
+        e.preventDefault();
+        pressKey(" ");
+      } else if (key === "-" || key === "'" || key === "/") {
+        e.preventDefault();
+        pressKey(key);
+      } else if (key === "Backspace") {
+        e.preventDefault();
+        pressBackspace();
+      } else if (key === "Escape") {
+        e.preventDefault();
+        clearTyped();
+      } else if (key === "Enter") {
+        e.preventDefault();
+        const fbOverlay = document.getElementById("feedback-overlay");
+        if (fbOverlay && !fbOverlay.classList.contains("hidden")) {
+          nextInstantQuestion();
+          return;
+        }
+
+        if (gradingMode === "instant") {
+          submitInstantAnswer();
+        } else if (gradingMode === "paper") {
+          if (isEditingFromReview) {
+            returnToPaperReview();
+          } else {
+            const isLast = currentIndex === quizQueue.length - 1;
+            if (isLast) goToPaperReview();
+            else movePaperQuestion(1);
+          }
+        }
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && isOfficialExam && (activeView === "quiz" || activeView === "paper-review")) {
+        window.speechSynthesis.cancel();
+        isOfficialExam = false;
+        activeView = "setup";
+        sessionStorage.removeItem("candy_quiz_session");
+        document.getElementById("exit-guard-overlay").classList.add("hidden");
+        hideAllViews();
+        document.getElementById("setup-view").classList.remove("hidden");
+        refreshHomeWeeklyStatus();
+        alert("⚠️ 正式週考進行中切出畫面，本次考試已自動作廢！請重新找家長解鎖。");
+      }
+    });
+
+    function saveSetupState() {
+      const state = {
+        selectedStudent,
+        selectedLessons: Array.from(selectedLessons),
+        gradingMode,
+        scopeMode,
+        randomCount: document.getElementById("random-count").value,
+        speechRate
+      };
+      localStorage.setItem("candy_setup_state", JSON.stringify(state));
+    }
+
+    function saveSessionState() {
+      if (activeView === "quiz" && gradingMode === "paper") {
+        paperDrafts[currentIndex] = { word: typedText, posList: Array.from(selectedPosSet) };
+      }
+      const session = {
+        activeView,
+        isOfficialExam,
+        currentExamId,
+        isEditingFromReview,
+        quizQueue,
+        activePosOptions,
+        currentIndex,
+        currentQStartIndex,
+        backStepUsedInCurrentQ,
+        paperDrafts,
+        typedText,
+        selectedPosList: Array.from(selectedPosSet),
+        quizStartTime,
+        quizResults
+      };
+      sessionStorage.setItem("candy_quiz_session", JSON.stringify(session));
+    }
+
+    function hideAllViews() {
+      ["setup-view", "mission-view", "quiz-view", "paper-review-view", "result-view", "history-view"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+    }
+
+    function restoreAllState() {
+      const savedSetup = JSON.parse(localStorage.getItem("candy_setup_state") || "null");
+      if (savedSetup) {
+        selectedStudent = savedSetup.selectedStudent || "哥哥";
+        selectedLessons = new Set(savedSetup.selectedLessons || []);
+        gradingMode = savedSetup.gradingMode || "instant";
+        scopeMode = savedSetup.scopeMode || "all";
+        speechRate = savedSetup.speechRate || 1.0;
+        if (savedSetup.randomCount) {
+          document.getElementById("random-count").value = savedSetup.randomCount;
+        }
+      }
+
+      document.querySelectorAll("#student-group .pill-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.student === selectedStudent);
+      });
+      setGradingMode(gradingMode, false);
+      setScopeMode(scopeMode, false);
+      document.getElementById("rate-slow").classList.toggle("active", speechRate < 1);
+      document.getElementById("rate-normal").classList.toggle("active", speechRate >= 1);
+      renderLessonChips(false);
+      validateUnknownPosInBank();
+      refreshHomeWeeklyStatus();
+
+      const savedSession = JSON.parse(sessionStorage.getItem("candy_quiz_session") || "null");
+      if (savedSession && savedSession.activeView && savedSession.activeView !== "setup") {
+        activeView = savedSession.activeView;
+        isOfficialExam = !!savedSession.isOfficialExam;
+        currentExamId = savedSession.currentExamId || "";
+        isEditingFromReview = !!savedSession.isEditingFromReview;
+        quizQueue = savedSession.quizQueue || [];
+        activePosOptions = buildAllBankPosOptions();
+        currentIndex = savedSession.currentIndex || 0;
+        currentQStartIndex = typeof savedSession.currentQStartIndex === "number" ? savedSession.currentQStartIndex : currentIndex;
+        backStepUsedInCurrentQ = !!savedSession.backStepUsedInCurrentQ;
+        paperDrafts = savedSession.paperDrafts || [];
+        typedText = savedSession.typedText || "";
+        selectedPosSet = new Set(savedSession.selectedPosList || []);
+        quizStartTime = savedSession.quizStartTime || Date.now();
+        quizResults = savedSession.quizResults || [];
+
+        if (activeView === "quiz" && quizQueue.length > 0) {
+          hideAllViews();
+          document.getElementById("quiz-view").classList.remove("hidden");
+          renderDynamicPosButtons();
+          setupQuizModeUI();
+          if (isOfficialExam) armOfficialExamGuard();
+          loadQuestion(false, true);
+        } else if (activeView === "paper-review" && quizQueue.length > 0) {
+          if (isOfficialExam) armOfficialExamGuard();
+          showPaperReviewScreen(true);
+        } else if (activeView === "result" && quizResults.length > 0) {
+          hideAllViews();
+          document.getElementById("result-view").classList.remove("hidden");
+          renderResultScreen(true);
+        } else if (activeView === "history") {
+          openHistoryView(true);
+        }
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      restoreAllState();
+      syncFromCloud(true);
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
+    }
+
+    function applySyncedWords(words, silent) {
+      if (Array.isArray(words) && words.length > 0) {
+        wordBank = words;
+        localStorage.setItem("candy_vocab_cache", JSON.stringify(wordBank));
+
+        const validLessons = new Set(wordBank.map(w => String(w.lesson || "未分類").trim()));
+        const kept = new Set([...selectedLessons].filter(l => validLessons.has(l)));
+        selectedLessons = kept.size > 0 ? kept : validLessons;
+
+        activePosOptions = buildAllBankPosOptions();
+        validateUnknownPosInBank();
+        renderLessonChips(true);
+        if (!silent) showToast(`✅ 已同步 ${wordBank.length} 個單字`);
+      } else {
+        if (!silent) showToast("⚠️ 試算表內目前沒有單字");
+      }
+    }
+
+    async function syncFromCloud(silent = false) {
+      if (!silent) showToast("🔄 同步題庫中...");
+
+      if (IS_GAS_ENV) {
+        google.script.run
+          .withSuccessHandler(words => applySyncedWords(words, silent))
+          .withFailureHandler(err => {
+            console.error(err);
+            if (!silent) showToast("❌ 同步失敗：" + err.message);
+          })
+          .getWordsData();
+        return;
+      }
+
+      try {
+        const res = await fetch(GAS_URL + "?action=getWords");
+        const data = await res.json();
+        if (data.status === "ok") {
+          applySyncedWords(data.words, silent);
+        }
+      } catch (err) {
+        console.error(err);
+        if (!silent) showToast("❌ 同步失敗，請檢查網路");
+      }
+    }
+
+    function requestPinForMission() {
+      document.getElementById("parent-pin-input").value = "";
+      document.getElementById("pin-overlay").classList.remove("hidden");
+      setTimeout(() => document.getElementById("parent-pin-input").focus(), 100);
+    }
+
+    function closePinModal() {
+      document.getElementById("pin-overlay").classList.add("hidden");
+    }
+
+    function verifyParentPin() {
+      const pin = document.getElementById("parent-pin-input").value.trim();
+      if (!pin) return;
+
+      if (IS_GAS_ENV) {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.ok) {
+              closePinModal();
+              openMissionView(res.mission);
+            } else {
+              showToast("❌ 密碼錯誤");
+            }
+          })
+          .withFailureHandler(() => {
+            if (pin === DEFAULT_PARENT_PIN) {
+              closePinModal();
+              openMissionView(null);
+            } else {
+              showToast("❌ 密碼錯誤");
+            }
+          })
+          .verifyPinAndGetMission(pin, selectedStudent);
+        return;
+      }
+
+      if (pin === DEFAULT_PARENT_PIN) {
+        closePinModal();
+        openMissionView(null);
+      } else {
+        showToast("❌ 密碼錯誤");
+      }
+    }
+
+    function computeLocalCurrentWeekCycle() {
+      const now = new Date();
+      const day = now.getDay();
+      const diffToWed = (3 - day + 7) % 7;
+      const wed = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToWed);
+      const tue = new Date(wed.getFullYear(), wed.getMonth(), wed.getDate() - 1);
+      const pad = n => String(n).padStart(2, "0");
+      const wedStr = `${wed.getFullYear()}-${pad(wed.getMonth() + 1)}-${pad(wed.getDate())}`;
+      const tueStr = `${tue.getFullYear()}-${pad(tue.getMonth() + 1)}-${pad(tue.getDate())} 21:30`;
+      return {
+        weekId: `WED-${wedStr}`,
+        wednesdayDate: wedStr,
+        tuesdayDeadline: tueStr
+      };
+    }
+
+    function openMissionView(serverMission) {
+      activeView = "mission";
+      hideAllViews();
+      document.getElementById("mission-view").classList.remove("hidden");
+
+      const localCycle = computeLocalCurrentWeekCycle();
+      const cachedMission = JSON.parse(localStorage.getItem("candy_weekly_mission") || "null");
+
+      if (serverMission && serverMission.weekId) {
+        weeklyMission = serverMission;
+      } else if (cachedMission && cachedMission.weekId === localCycle.weekId) {
+        weeklyMission = cachedMission;
+      } else {
+        weeklyMission = {
+          ...localCycle,
+          lessons: [],
+          isActive: true,
+          claimedDays: {},
+          passedThisWeek: false,
+          schoolRecorded: false
+        };
+      }
+
+      localStorage.setItem("candy_weekly_mission", JSON.stringify(weeklyMission));
+      refreshHomeWeeklyStatus();
+      missionDraftLessons = new Set(weeklyMission.lessons || []);
+      renderMissionUI();
+    }
+
+    function getTodayRewardInfo() {
+      const d = new Date();
+      const day = d.getDay();
+      const mins = d.getHours() * 60 + d.getMinutes();
+
+      if (day === 6) return { key: "sat", label: "週六", points: 20, eligible: true };
+      if (day === 0) return { key: "sun", label: "週日", points: 20, eligible: true };
+      if (day === 1) return { key: "mon", label: "週一", points: 10, eligible: true };
+      if (day === 2 && mins <= (21 * 60 + 30)) return { key: "tue", label: "週二 21:30前", points: 0, eligible: true };
+      if (day === 2) return { key: "tue_late", label: "週二已逾時 (21:30後)", points: 0, eligible: false };
+      if (day === 3) return { key: "wed", label: "週三正式考試日", points: 0, eligible: false };
+      return { key: "other", label: "週四/五準備期", points: 0, eligible: false };
+    }
+
+    function renderMissionUI() {
+      document.getElementById("mission-week-label").textContent = `目標週三：${weeklyMission.wednesdayDate}`;
+      document.getElementById("mission-deadline-label").textContent = `截止：${weeklyMission.tuesdayDeadline}`;
+
+      const toggleBtn = document.getElementById("mission-active-toggle");
+      if (weeklyMission.isActive) {
+        toggleBtn.textContent = "🟢 本週有考試";
+        toggleBtn.style.background = "var(--mint-light)";
+        toggleBtn.style.color = "var(--mint-dark)";
+        toggleBtn.style.borderColor = "var(--mint)";
+      } else {
+        toggleBtn.textContent = "⚪ 本週免考";
+        toggleBtn.style.background = "#EEE";
+        toggleBtn.style.color = "#666";
+        toggleBtn.style.borderColor = "#CCC";
+      }
+
+      const lessonsArr = weeklyMission.lessons || [];
+      document.getElementById("mission-current-lessons").textContent =
+        lessonsArr.length > 0 ? `已設定範圍：${lessonsArr.join(", ")}` : "已設定範圍：尚未設定";
+
+      const todayInfo = getTodayRewardInfo();
+      const stageBadge = document.getElementById("mission-today-stage-badge");
+      if (!weeklyMission.isActive) {
+        stageBadge.textContent = "⚪ 本週免考";
+      } else if (todayInfo.eligible) {
+        stageBadge.textContent = `📍 今日階段：${todayInfo.label} (+${todayInfo.points}分)`;
+      } else {
+        stageBadge.textContent = `📍 今日狀態：${todayInfo.label}`;
+      }
+
+      const claimed = weeklyMission.claimedDays || {};
+      const dayKeys = ["sat", "sun", "mon", "tue"];
+      dayKeys.forEach(k => {
+        const box = document.getElementById(`day-box-${k}`);
+        const todayTag = document.getElementById(`today-tag-${k}`);
+        const passStamp = document.getElementById(`pass-stamp-${k}`);
+
+        const isDone = (k === "tue")
+          ? (!!claimed.tue || !!weeklyMission.passedThisWeek)
+          : !!claimed[k];
+        const isToday = (todayInfo.key === k);
+
+        box.classList.toggle("done", isDone);
+        box.classList.toggle("today", isToday);
+        if (todayTag) todayTag.classList.toggle("hidden", !isToday);
+        if (passStamp) passStamp.classList.toggle("hidden", !isDone);
+      });
+
+      const grid = document.getElementById("mission-lesson-grid");
+      grid.innerHTML = "";
+      const lessonMap = new Map();
+      wordBank.forEach(w => {
+        const l = String(w.lesson || "未分類").trim();
+        lessonMap.set(l, (lessonMap.get(l) || 0) + 1);
+      });
+
+      const sortedLessons = Array.from(lessonMap.keys()).sort(compareLessonName);
+      sortedLessons.forEach(lesson => {
+        const count = lessonMap.get(lesson);
+        const chip = document.createElement("div");
+        chip.className = "lesson-chip" + (missionDraftLessons.has(lesson) ? " selected" : "");
+        chip.innerHTML = `<span>${lesson}</span><span class="badge">${count}</span>`;
+        chip.onclick = () => {
+          if (missionDraftLessons.has(lesson)) {
+            missionDraftLessons.delete(lesson);
+            chip.classList.remove("selected");
+          } else {
+            missionDraftLessons.add(lesson);
+            chip.classList.add("selected");
+          }
+        };
+        grid.appendChild(chip);
+      });
+
+      const startBtn = document.getElementById("start-official-btn");
+      startBtn.disabled = !weeklyMission.isActive || lessonsArr.length === 0;
+    }
+
+    function toggleMissionActive() {
+      weeklyMission.isActive = !weeklyMission.isActive;
+      saveWeeklyMissionToBackend();
+      renderMissionUI();
+    }
+
+    function saveWeeklyMissionLessons() {
+      weeklyMission.lessons = Array.from(missionDraftLessons);
+      saveWeeklyMissionToBackend();
+      renderMissionUI();
+      showToast("✅ 已儲存本週考試範圍");
+    }
+
+    function saveWeeklyMissionToBackend() {
+      localStorage.setItem("candy_weekly_mission", JSON.stringify(weeklyMission));
+      refreshHomeWeeklyStatus();
+      if (IS_GAS_ENV) {
+        google.script.run.saveWeeklyMissionConfig(weeklyMission);
+      }
+    }
+
+    function refreshHomeWeeklyStatus() {
+      const localCycle = computeLocalCurrentWeekCycle();
+      const cached = JSON.parse(localStorage.getItem("candy_weekly_mission") || "null");
+      const m = (weeklyMission && weeklyMission.weekId === localCycle.weekId)
+        ? weeklyMission
+        : ((cached && cached.weekId === localCycle.weekId) ? cached : null);
+
+      const el = document.getElementById("home-mission-summary");
+      if (!m) {
+        el.textContent = `週三 ${localCycle.wednesdayDate}（尚未設定本週範圍）`;
+        return;
+      }
+      if (!m.isActive) {
+        el.textContent = `週三 ${m.wednesdayDate}（本週免考）`;
+        return;
+      }
+      const lessonsTxt = (m.lessons && m.lessons.length > 0) ? m.lessons.join(", ") : "尚未設定範圍";
+      const passTxt = m.passedThisWeek ? "✅ 已全對過關" : "⏳ 尚未全對過關";
+      el.textContent = `週三 ${m.wednesdayDate} ｜ 範圍：${lessonsTxt} ｜ ${passTxt}`;
+    }
+
+    function filterLastTwoMonths(items) {
+      const cutoff = Date.now() - (62 * 24 * 60 * 60 * 1000);
+      return (items || []).filter(item => {
+        const raw = String(item.timestamp || item.time || "").replace(/[\(（]?(?:週|星期)[日一二三四五六][\)）]?/g, "").replace(/\s+/g, " ").trim();
+        const ts = Date.parse(raw.replace(/-/g, "/"));
+        if (isNaN(ts)) return true;
+        return ts >= cutoff;
+      });
+    }
+
+    function recordLocalRewardLog(student, type, minutes, reason) {
+      const entry = {
+        timestamp: formatNowWithWeekday(),
+        student: student || selectedStudent,
+        type: type,
+        minutes: Number(minutes) || 0,
+        reason: reason || ""
+      };
+      localRewardLogs.unshift(entry);
+      localRewardLogs = filterLastTwoMonths(localRewardLogs).slice(0, 200);
+      localStorage.setItem("candy_reward_logs", JSON.stringify(localRewardLogs));
+    }
+
+    function startOfficialWeeklyExam() {
+      if (!weeklyMission.isActive) {
+        showToast("⚪ 本週設為免考");
+        return;
+      }
+      const targetLessons = new Set(weeklyMission.lessons || []);
+      const pool = wordBank.filter(w => targetLessons.has(String(w.lesson || "未分類").trim()));
+      if (pool.length === 0) {
+        showToast("⚠️ 請先勾選並儲存本週考試範圍！");
+        return;
+      }
+
+      isOfficialExam = true;
+      currentExamId = `EX-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      gradingMode = "paper";
+      scopeMode = "all";
+      selectedLessons = targetLessons;
+
+      const todayInfo = getTodayRewardInfo();
+      const hintEl = document.getElementById("official-reward-hint");
+      if (!todayInfo.eligible) {
+        hintEl.textContent = `${todayInfo.label}（僅練習不發券）`;
+      } else if (weeklyMission.claimedDays && weeklyMission.claimedDays[todayInfo.key]) {
+        hintEl.textContent = `${todayInfo.label}獎勵已領過`;
+      } else {
+        hintEl.textContent = `${todayInfo.label}全對獎勵：+${todayInfo.points}分`;
+      }
+
+      startQuiz(pool, true);
+    }
+
+    function submitSchoolExamResult(wrongCount, deltaMinutes) {
+      const labelMap = {
+        0: "全對 (+60分)",
+        1: "錯1題 (+20分)",
+        2: "錯2題 (0分)",
+        3: "錯3題 (-20分)",
+        4: "錯4題 (-40分)",
+        5: "全錯 (-60分)"
+      };
+      const label = labelMap[wrongCount] || "";
+      if (!confirm(`確定為「${selectedStudent}」登記週三學校考試【${label}】並同步到 GamePass 嗎？`)) {
+        return;
+      }
+
+      const statusEl = document.getElementById("school-sync-status");
+      statusEl.textContent = "⏳ 正在同步到 Google 試算表與 GamePass...";
+      statusEl.style.color = "var(--sky-dark)";
+
+      const payload = {
+        weekId: weeklyMission.weekId,
+        student: selectedStudent,
+        lessons: (weeklyMission.lessons || []).join(", "),
+        wrongCount: wrongCount,
+        minutes: deltaMinutes,
+        label: label
+      };
+
+      if (IS_GAS_ENV) {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.status === "ok") {
+              const rType = deltaMinutes < 0 ? "PENALTY" : "VOUCHER";
+              recordLocalRewardLog(selectedStudent, rType, deltaMinutes, `週三學校考(${label})`);
+              statusEl.textContent = `✅ 已登記【${label}】並同步至 GamePass！`;
+              statusEl.style.color = "var(--mint-dark)";
+            } else {
+              statusEl.textContent = "⚠️ " + (res && res.message ? res.message : "同步異常");
+              statusEl.style.color = "var(--pink-dark)";
+            }
+          })
+          .withFailureHandler(err => {
+            statusEl.textContent = "❌ 同步失敗：" + err.message;
+            statusEl.style.color = "var(--pink-dark)";
+          })
+          .submitSchoolExamToGamePass(payload);
+      } else {
+        statusEl.textContent = "ℹ️ 請在 GAS 部署網址操作以同步 GamePass";
+        statusEl.style.color = "var(--text-sub)";
+      }
+    }
+
+    function selectStudent(btn) {
+      document.querySelectorAll("#student-group .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedStudent = btn.dataset.student;
+      saveSetupState();
+    }
+
+    function renderLessonChips(shouldSave = true) {
+      const grid = document.getElementById("lesson-grid");
+      grid.innerHTML = "";
+      const lessonMap = new Map();
+      wordBank.forEach(w => {
+        const l = String(w.lesson || "未分類").trim();
+        lessonMap.set(l, (lessonMap.get(l) || 0) + 1);
+      });
+
+      if (selectedLessons.size === 0 && !localStorage.getItem("candy_setup_state")) {
+        lessonMap.forEach((_, k) => selectedLessons.add(k));
+      }
+
+      const sortedLessons = Array.from(lessonMap.keys()).sort(compareLessonName);
+      sortedLessons.forEach(lesson => {
+        const count = lessonMap.get(lesson);
+        const chip = document.createElement("div");
+        chip.className = "lesson-chip" + (selectedLessons.has(lesson) ? " selected" : "");
+        chip.innerHTML = `<span>${lesson}</span><span class="badge">${count}</span>`;
+        chip.onclick = () => {
+          if (selectedLessons.has(lesson)) {
+            selectedLessons.delete(lesson);
+            chip.classList.remove("selected");
+          } else {
+            selectedLessons.add(lesson);
+            chip.classList.add("selected");
+          }
+          updateSelectedSummary();
+          saveSetupState();
+        };
+        grid.appendChild(chip);
+      });
+      updateSelectedSummary();
+      if (shouldSave) saveSetupState();
+    }
+
+    function toggleAllLessons(selectAll) {
+      selectedLessons.clear();
+      if (selectAll) {
+        wordBank.forEach(w => selectedLessons.add(String(w.lesson || "未分類").trim()));
+      }
+      renderLessonChips(true);
+    }
+
+    function updateSelectedSummary() {
+      const filtered = wordBank.filter(w => selectedLessons.has(String(w.lesson || "未分類").trim()));
+      document.getElementById("selected-summary").textContent =
+        `已選：${selectedLessons.size} 課（共 ${filtered.length} 題）`;
+      document.getElementById("start-btn").disabled = filtered.length === 0;
+    }
+
+    function setGradingMode(mode, shouldSave = true) {
+      gradingMode = mode;
+      document.getElementById("grading-instant").classList.toggle("active", mode === "instant");
+      document.getElementById("grading-paper").classList.toggle("active", mode === "paper");
+      if (shouldSave) saveSetupState();
+    }
+
+    function setScopeMode(mode, shouldSave = true) {
+      scopeMode = mode;
+      document.getElementById("scope-all").classList.toggle("active", mode === "all");
+      document.getElementById("scope-random").classList.toggle("active", mode === "random");
+      document.getElementById("random-count-wrap").classList.toggle("hidden", mode !== "random");
+      if (shouldSave) saveSetupState();
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildAllBankPosOptions() {
+      const posSet = new Set();
+      wordBank.forEach(w => {
+        splitPosTokens(w.pos).forEach(token => posSet.add(token));
+      });
+      if (posSet.size === 0) {
+        ["cn", "n", "v", "adj", "adv", "v phr", "adv phr", "cn phr"].forEach(f => posSet.add(f));
+      }
+      return sortPosList(Array.from(posSet));
+    }
+
+    function renderDynamicPosButtons() {
+      const grid = document.getElementById("pos-grid");
+      grid.innerHTML = "";
+      activePosOptions.forEach(posCode => {
+        const zh = POS_ZH_MAP[posCode] || "⚠️ 未定義";
+        const btn = document.createElement("button");
+        btn.className = "pos-btn" + (selectedPosSet.has(posCode) ? " selected" : "");
+        btn.dataset.pos = posCode;
+        btn.innerHTML = `<span class="pos-code">${escapeHtml(posCode)}</span>` +
+                        `<span class="pos-zh">${escapeHtml(zh)}</span>`;
+        btn.onclick = () => togglePosButton(btn);
+        grid.appendChild(btn);
+      });
+      updateSelectedPosPreview();
+    }
+
+    function updateSelectedPosPreview() {
+      const previewEl = document.getElementById("selected-pos-preview");
+      if (selectedPosSet.size === 0) {
+        previewEl.textContent = "";
+      } else {
+        previewEl.textContent = `已選：${formatPosListDisplay(Array.from(selectedPosSet), false)}`;
+      }
+    }
+
+    function startQuiz(customPool = null, officialFlag = false) {
+      isOfficialExam = !!officialFlag;
+      if (!isOfficialExam) {
+        currentExamId = `PRAC-${Date.now()}`;
+      }
+
+      let pool = customPool || wordBank.filter(w => selectedLessons.has(String(w.lesson || "未分類").trim()));
+      if (pool.length === 0) {
+        showToast("⚠️ 請先選擇課別！");
+        return;
+      }
+
+      const shuffled = shuffleArray(pool);
+      if (!customPool && scopeMode === "random") {
+        const cnt = Math.max(1, parseInt(document.getElementById("random-count").value, 10) || 10);
+        quizQueue = shuffled.slice(0, Math.min(cnt, shuffled.length));
+      } else {
+        quizQueue = shuffled;
+      }
+
+      activePosOptions = buildAllBankPosOptions();
+      currentIndex = 0;
+      currentQStartIndex = 0;
+      backStepUsedInCurrentQ = false;
+      quizResults = [];
+      paperDrafts = quizQueue.map(() => ({ word: "", posList: [] }));
+      quizStartTime = Date.now();
+      activeView = "quiz";
+      isEditingFromReview = false;
+
+      hideAllViews();
+      document.getElementById("quiz-view").classList.remove("hidden");
+
+      if (isOfficialExam) {
+        armOfficialExamGuard();
+      }
+
+      renderDynamicPosButtons();
+      setupQuizModeUI();
+      loadQuestion(true, false);
+    }
+
+    function setupQuizModeUI() {
+      const isPaper = gradingMode === "paper";
+      document.getElementById("official-exam-bar").classList.toggle("hidden", !isOfficialExam);
+      document.getElementById("q-nav-strip").classList.toggle("hidden", !isPaper || isEditingFromReview);
+      document.getElementById("instant-actions").classList.toggle("hidden", isPaper);
+
+      if (isPaper) {
+        document.getElementById("paper-actions").classList.toggle("hidden", isEditingFromReview);
+        document.getElementById("paper-edit-actions").classList.toggle("hidden", !isEditingFromReview);
+      } else {
+        document.getElementById("paper-actions").classList.add("hidden");
+        document.getElementById("paper-edit-actions").classList.add("hidden");
+      }
+    }
+
+    function renderPaperNavStrip() {
+      if (gradingMode !== "paper") return;
+      const strip = document.getElementById("q-nav-strip");
+      strip.innerHTML = "";
+      quizQueue.forEach((_, idx) => {
+        const draft = paperDrafts[idx] || { word: "", posList: [] };
+        const isDone = draft.word.trim() !== "" && Array.isArray(draft.posList) && draft.posList.length > 0;
+        const pill = document.createElement("div");
+        pill.className = "q-num-pill" + (isDone ? " answered" : "") + (idx === currentIndex ? " current" : "");
+        pill.textContent = idx + 1;
+        strip.appendChild(pill);
+      });
+
+      const isLast = currentIndex === quizQueue.length - 1;
+      const canGoPrev = (currentIndex > 0) && !backStepUsedInCurrentQ && (currentIndex >= currentQStartIndex);
+      document.getElementById("prev-q-btn").disabled = !canGoPrev;
+      document.getElementById("next-q-btn").classList.toggle("hidden", isLast);
+      document.getElementById("submit-paper-btn").classList.toggle("hidden", !isLast);
+    }
+
+    function loadQuestion(autoSpeak = true, isRestore = false) {
+      const q = quizQueue[currentIndex];
+      if (!isRestore) {
+        if (gradingMode === "paper") {
+          const draft = paperDrafts[currentIndex] || { word: "", posList: [] };
+          typedText = draft.word;
+          selectedPosSet = new Set(draft.posList || []);
+        } else {
+          typedText = "";
+          selectedPosSet = new Set();
+        }
+      }
+
+      isUpperCase = false;
+      updateCapsUI();
+      renderTypedWord();
+
+      document.querySelectorAll(".pos-btn").forEach(b => {
+        b.classList.toggle("selected", selectedPosSet.has(b.dataset.pos));
+      });
+      updateSelectedPosPreview();
+
+      document.getElementById("current-lesson-tag").textContent = q.lesson;
+      document.getElementById("chinese-prompt-text").textContent = q.chinese;
+      document.getElementById("progress-text").textContent = `${currentIndex + 1} / ${quizQueue.length}`;
+
+      if (gradingMode === "paper") {
+        const answeredCount = paperDrafts.filter(d => d.word.trim() !== "" && Array.isArray(d.posList) && d.posList.length > 0).length;
+        document.getElementById("progress-fill").style.width = `${(answeredCount / quizQueue.length) * 100}%`;
+        setupQuizModeUI();
+        renderPaperNavStrip();
+      } else {
+        document.getElementById("progress-fill").style.width = `${(currentIndex / quizQueue.length) * 100}%`;
+      }
+
+      saveSessionState();
+
+      if (autoSpeak) {
+        setTimeout(() => speakCurrentChinese(), 220);
+      }
+    }
+
+    function movePaperQuestion(delta) {
+      paperDrafts[currentIndex] = { word: typedText, posList: Array.from(selectedPosSet) };
+
+      if (delta < 0) {
+        const canGoPrev = (currentIndex > 0) && !backStepUsedInCurrentQ && (currentIndex >= currentQStartIndex);
+        if (!canGoPrev) return;
+        currentIndex = currentIndex - 1;
+        backStepUsedInCurrentQ = true;
+        loadQuestion(true, false);
+        return;
+      }
+
+      if (delta > 0) {
+        const nextIdx = currentIndex + 1;
+        if (nextIdx < quizQueue.length) {
+          currentIndex = nextIdx;
+          currentQStartIndex = nextIdx;
+          backStepUsedInCurrentQ = false;
+          loadQuestion(true, false);
+        }
+      }
+    }
+
+    function goToPaperReview() {
+      paperDrafts[currentIndex] = { word: typedText, posList: Array.from(selectedPosSet) };
+      showPaperReviewScreen(false);
+    }
+
+    function showPaperReviewScreen(isRestore = false) {
+      activeView = "paper-review";
+      isEditingFromReview = false;
+      if (!isRestore) saveSessionState();
+
+      hideAllViews();
+      document.getElementById("paper-review-view").classList.remove("hidden");
+
+      const listEl = document.getElementById("draft-checklist-items");
+      const summaryEl = document.getElementById("checklist-summary");
+
+      const completedCount = paperDrafts.filter(d => d && d.word.trim() !== "" && Array.isArray(d.posList) && d.posList.length > 0).length;
+      const incompleteCount = quizQueue.length - completedCount;
+
+      if (incompleteCount === 0) {
+        summaryEl.textContent = `全部 ${quizQueue.length} 題皆已完成`;
+        summaryEl.style.color = "var(--mint-dark)";
+      } else {
+        summaryEl.textContent = `尚有 ${incompleteCount} 題未完成`;
+        summaryEl.style.color = "var(--pink-dark)";
+      }
+
+      listEl.innerHTML = quizQueue.map((q, idx) => {
+        const draft = paperDrafts[idx] || { word: "", posList: [] };
+        const wStr = draft.word.trim() || "（未填單字）";
+        const hasPos = Array.isArray(draft.posList) && draft.posList.length > 0;
+        const pStr = hasPos ? formatPosListDisplay(draft.posList, true) : "（未選詞性）";
+        const isComplete = draft.word.trim() !== "" && hasPos;
+
+        return `
+          <div class="draft-item ${isComplete ? "" : "incomplete"}" onclick="editQuestionFromReview(${idx})">
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:900; font-size:1.02rem;">
+                第 ${idx + 1} 題：${escapeHtml(q.chinese)}
+              </div>
+              <div style="font-size:0.9rem; color:var(--text-sub); margin-top:3px; word-break:break-all;">
+                單字：<b style="color:var(--text-main);">${escapeHtml(wStr)}</b> ｜ 詞性：<b style="color:var(--grape-dark);">${escapeHtml(pStr)}</b>
+              </div>
+            </div>
+            <span class="draft-tag ${isComplete ? "ok" : "miss"}">${isComplete ? "✏️ 修改" : "⚠️ 未完成"}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function editQuestionFromReview(targetIdx) {
+      isEditingFromReview = true;
+      activeView = "quiz";
+      currentIndex = targetIdx;
+
+      hideAllViews();
+      document.getElementById("quiz-view").classList.remove("hidden");
+      renderDynamicPosButtons();
+      loadQuestion(true, false);
+    }
+
+    function returnToPaperReview() {
+      paperDrafts[currentIndex] = { word: typedText, posList: Array.from(selectedPosSet) };
+      showPaperReviewScreen(false);
+    }
+
+    function backToLastQuestionFromReview() {
+      isEditingFromReview = false;
+      activeView = "quiz";
+      currentIndex = quizQueue.length - 1;
+      currentQStartIndex = currentIndex;
+      backStepUsedInCurrentQ = false;
+
+      hideAllViews();
+      document.getElementById("quiz-view").classList.remove("hidden");
+      renderDynamicPosButtons();
+      loadQuestion(false, false);
+    }
+
+    function evaluateSingleQuestion(q, rawUserWord, userPosArr) {
+      const userWord = String(rawUserWord || "").trim();
+      const sortedUserPos = sortPosList(splitPosTokens(userPosArr));
+      const userPosDisplay = sortedUserPos.length > 0 ? sortedUserPos.join(" + ") : "未選";
+      const targetWord = String(q.word || "").trim();
+
+      const wordCheck = checkWordMatch(userWord, targetWord);
+      const isPosCorrect = isPosSetEqual(sortedUserPos, q.pos);
+      const isAllCorrect = wordCheck.matched && isPosCorrect;
+
+      return {
+        wordObj: q,
+        userWord: userWord || "未填",
+        userPosList: sortedUserPos,
+        userPosDisplay,
+        isWordCorrect: wordCheck.matched,
+        isFlexibleMatch: wordCheck.flexible,
+        isPosCorrect,
+        isAllCorrect
+      };
+    }
+
+    function confirmFinalPaperSubmit() {
+      const unansweredCount = paperDrafts.filter(d => !d.word.trim() || !Array.isArray(d.posList) || d.posList.length === 0).length;
+      if (unansweredCount > 0) {
+        if (!confirm(`還有 ${unansweredCount} 題未完成，確定要直接交卷嗎？`)) {
+          return;
+        }
+      }
+
+      quizResults = quizQueue.map((q, idx) => {
+        const draft = paperDrafts[idx] || { word: "", posList: [] };
+        return evaluateSingleQuestion(q, draft.word, draft.posList);
+      });
+
+      finishAndUpload();
+    }
+
+    function setSpeechRate(rate) {
+      speechRate = rate;
+      document.getElementById("rate-slow").classList.toggle("active", rate < 1);
+      document.getElementById("rate-normal").classList.toggle("active", rate >= 1);
+      saveSetupState();
+      speakCurrentChinese();
+    }
+
+    function speakCurrentChinese() {
+      const q = quizQueue[currentIndex];
+      if (!q) return;
+      window.speechSynthesis.cancel();
+
+      const cleanChinese = String(q.chinese).replace(/\.{2,}|…+/g, "，");
+      const utter = new SpeechSynthesisUtterance(cleanChinese);
+      utter.lang = "zh-TW";
+      utter.rate = speechRate;
+
+      const btn = document.getElementById("speak-btn");
+      utter.onstart = () => btn.classList.add("playing");
+      utter.onend = () => btn.classList.remove("playing");
+      utter.onerror = () => btn.classList.remove("playing");
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakEnglishWord(word) {
+      if (!word) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(word);
+      utter.lang = "en-US";
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function pressKey(ch) {
+      const charToAdd = isUpperCase ? ch.toUpperCase() : ch.toLowerCase();
+      typedText += charToAdd;
+      renderTypedWord();
+      onDraftChanged();
+    }
+
+    function pressToken(token) {
+      typedText += token;
+      renderTypedWord();
+      onDraftChanged();
+    }
+
+    function pressBackspace() {
+      typedText = typedText.slice(0, -1);
+      renderTypedWord();
+      onDraftChanged();
+    }
+
+    function clearTyped() {
+      typedText = "";
+      renderTypedWord();
+      onDraftChanged();
+    }
+
+    function togglePosButton(btn) {
+      const code = btn.dataset.pos;
+      if (selectedPosSet.has(code)) {
+        selectedPosSet.delete(code);
+        btn.classList.remove("selected");
+      } else {
+        selectedPosSet.add(code);
+        btn.classList.add("selected");
+      }
+      updateSelectedPosPreview();
+      onDraftChanged();
+    }
+
+    function onDraftChanged() {
+      if (gradingMode === "paper") {
+        paperDrafts[currentIndex] = { word: typedText, posList: Array.from(selectedPosSet) };
+        const answeredCount = paperDrafts.filter(d => d.word.trim() !== "" && Array.isArray(d.posList) && d.posList.length > 0).length;
+        document.getElementById("progress-fill").style.width = `${(answeredCount / quizQueue.length) * 100}%`;
+        renderPaperNavStrip();
+      }
+      saveSessionState();
+    }
+
+    function toggleCaps() {
+      isUpperCase = !isUpperCase;
+      updateCapsUI();
+    }
+
+    function updateCapsUI() {
+      const capsBtn = document.getElementById("caps-btn");
+      capsBtn.style.background = isUpperCase ? "var(--lemon)" : "var(--sky-light)";
+      capsBtn.style.color = isUpperCase ? "#5C3C00" : "var(--sky-dark)";
+      document.querySelectorAll(".candy-keyboard .kb-key:not(.special):not(.token-btn):not(.backspace):not(.space-key)").forEach(btn => {
+        btn.textContent = isUpperCase ? btn.textContent.toUpperCase() : btn.textContent.toLowerCase();
+      });
+    }
+
+    function renderTypedWord() {
+      const box = document.getElementById("typed-word");
+      if (typedText.length === 0) {
+        box.innerHTML = `<span class="cursor-blink"></span>`;
+      } else {
+        const safeHtml = escapeHtml(typedText).replace(/ /g, '<span style="color:#FF6B9D;">␣</span>');
+        box.innerHTML = `${safeHtml}<span class="cursor-blink"></span>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function submitInstantAnswer() {
+      if (!typedText.trim()) {
+        showToast("✏️ 請先拼出英文單字！");
+        return;
+      }
+      if (selectedPosSet.size === 0) {
+        showToast("🏷️ 請選擇詞性！");
+        return;
+      }
+
+      const q = quizQueue[currentIndex];
+      const resObj = evaluateSingleQuestion(q, typedText, Array.from(selectedPosSet));
+      quizResults.push(resObj);
+      saveSessionState();
+
+      const overlay = document.getElementById("feedback-overlay");
+      const card = document.getElementById("feedback-card");
+      const emoji = document.getElementById("fb-emoji");
+      const title = document.getElementById("fb-title");
+      const detail = document.getElementById("fb-detail-box");
+
+      card.classList.toggle("wrong", !resObj.isAllCorrect);
+
+      if (resObj.isAllCorrect) {
+        emoji.textContent = "🎉";
+        title.textContent = resObj.isFlexibleMatch ? "核心拼對囉！" : "答對囉！";
+        title.style.color = "var(--mint-dark)";
+      } else {
+        emoji.textContent = "💡";
+        title.textContent = "再看一下正確答案：";
+        title.style.color = "var(--pink-dark)";
+      }
+
+      const wordHtml = resObj.isWordCorrect
+        ? (resObj.isFlexibleMatch
+            ? `<span class="diff-flex">${escapeHtml(resObj.userWord)}</span> ➡️ <span class="diff-good">${escapeHtml(q.word)}</span>`
+            : `<span class="diff-good">${escapeHtml(q.word)}</span>`)
+        : `<span class="diff-bad">${escapeHtml(resObj.userWord)}</span> ➡️ <span class="diff-good">${escapeHtml(q.word)}</span>`;
+
+      const targetPosText = formatPosListDisplay(q.pos, true);
+      const userPosText = resObj.userPosList.length > 0 ? formatPosListDisplay(resObj.userPosList, true) : "未選";
+
+      const posHtml = resObj.isPosCorrect
+        ? `<span class="diff-good">${escapeHtml(targetPosText)}</span>`
+        : `<span class="diff-bad">${escapeHtml(userPosText)}</span> ➡️ <span class="diff-good">${escapeHtml(targetPosText)}</span>`;
+
+      detail.innerHTML = `
+        <div>🗣️ <b>中文：</b>${escapeHtml(q.chinese)}</div>
+        <div>✏️ <b>單字：</b>${wordHtml}</div>
+        <div>🏷️ <b>詞性：</b>${posHtml}</div>
+      `;
+
+      overlay.classList.remove("hidden");
+      setTimeout(() => speakEnglishWord(q.word), 200);
+    }
+
+    function nextInstantQuestion() {
+      document.getElementById("feedback-overlay").classList.add("hidden");
+      currentIndex++;
+      if (currentIndex < quizQueue.length) {
+        loadQuestion(true, false);
+      } else {
+        finishAndUpload();
+      }
+    }
+
+    function abortQuiz() {
+      if (isOfficialExam) {
+        showExitGuardModal();
+        return;
+      }
+      if (confirm("確定要結束目前作答並回到首頁嗎？")) {
+        window.speechSynthesis.cancel();
+        backToHome();
+      }
+    }
+
+    async function finishAndUpload() {
+      activeView = "result";
+      isEditingFromReview = false;
+      saveSessionState();
+
+      document.getElementById("progress-fill").style.width = "100%";
+      hideAllViews();
+      document.getElementById("result-view").classList.remove("hidden");
+
+      showAllReview = (gradingMode === "paper");
+      renderResultScreen(false);
+    }
+
+    async function renderResultScreen(isRestore = false) {
+      const total = quizResults.length;
+      const correctCount = quizResults.filter(r => r.isAllCorrect).length;
+      const score = Math.round((correctCount / total) * 100);
+      const durationSec = Math.round((Date.now() - quizStartTime) / 1000);
+      const durationMinLabel = formatDurationMinutes(durationSec);
+
+      document.getElementById("final-score").textContent = score;
+      document.getElementById("result-stats").textContent = `答對 ${correctCount} / ${total} 題 ｜ 耗時 ${durationMinLabel}`;
+
+      const commentEl = document.getElementById("result-comment");
+      if (score === 100) commentEl.textContent = "🏆 滿分大滿貫！超級單字王！";
+      else if (score >= 80) commentEl.textContent = "🌟 表現很棒喔！繼續保持！";
+      else commentEl.textContent = "💪 加油！把錯的單字再練習一次吧！";
+
+      const wrongItems = quizResults.filter(r => !r.isAllCorrect);
+      document.getElementById("retry-wrong-btn").classList.toggle("hidden", wrongItems.length === 0);
+
+      renderReviewList();
+
+      const rewardBanner = document.getElementById("gamepass-reward-banner");
+      const syncStatusEl = document.getElementById("sync-status");
+
+      if (isRestore) {
+        syncStatusEl.textContent = "✅ 成績已儲存";
+        syncStatusEl.style.color = "var(--mint-dark)";
+        return;
+      }
+
+      const updates = quizResults.map(r => ({
+        id: r.wordObj.id,
+        isCorrect: r.isAllCorrect
+      }));
+
+      const wrongDetailsStr = wrongItems.length === 0
+        ? "無"
+        : wrongItems.map(i => `${i.wordObj.word}(拼:${i.isWordCorrect ? "✓" : i.userWord} / 詞性:${i.isPosCorrect ? "✓" : i.userPosDisplay})`).join(", ");
+
+      const modePrefix = isOfficialExam ? "正式週考" : (gradingMode === "paper" ? "考卷" : "測驗");
+      const modeLabel = `${modePrefix}-${scopeMode === "random" ? `抽考${total}題` : `全考${total}題`}`;
+      const lessonsStr = Array.from(selectedLessons).join(", ");
+
+      const newLocalRec = {
+        timestamp: formatNowWithWeekday(),
+        student: selectedStudent,
+        selectedLessons: lessonsStr,
+        mode: modeLabel,
+        totalQuestions: total,
+        correctCount: correctCount,
+        score: score,
+        durationSec: durationSec,
+        wrongDetails: wrongDetailsStr
+      };
+      localRecords.unshift(newLocalRec);
+      if (localRecords.length > 100) localRecords.pop();
+      localStorage.setItem("candy_exam_records", JSON.stringify(localRecords));
+
+      const payload = {
+        action: "submitExam",
+        examId: currentExamId,
+        isOfficial: isOfficialExam,
+        weekId: weeklyMission.weekId || computeLocalCurrentWeekCycle().weekId,
+        record: {
+          student: selectedStudent,
+          selectedLessons: lessonsStr,
+          mode: modeLabel,
+          totalQuestions: total,
+          correctCount: correctCount,
+          score: score,
+          durationSec: durationSec,
+          wrongDetails: wrongDetailsStr
+        },
+        updates: updates
+      };
+
+      const wasOfficial = isOfficialExam;
+      isOfficialExam = false;
+
+      syncStatusEl.textContent = "⏳ 正在儲存成績到 Google 試算表...";
+      syncStatusEl.style.color = "var(--sky-dark)";
+
+      if (IS_GAS_ENV) {
+        google.script.run
+          .withSuccessHandler(res => {
+            syncStatusEl.textContent = "✅ 成績已成功寫入 Google 試算表！";
+            syncStatusEl.style.color = "var(--mint-dark)";
+
+            if (wasOfficial && res && res.rewardMessage) {
+              if (res.issuedPoints && res.issuedPoints > 0) {
+                recordLocalRewardLog(selectedStudent, "VOUCHER", res.issuedPoints, `英文單字週考(${lessonsStr})`);
+              }
+              const todayInfo = getTodayRewardInfo();
+              if (score === 100 && todayInfo.eligible && todayInfo.key !== "other") {
+                weeklyMission.claimedDays = weeklyMission.claimedDays || {};
+                weeklyMission.claimedDays[todayInfo.key] = true;
+                weeklyMission.passedThisWeek = true;
+                localStorage.setItem("candy_weekly_mission", JSON.stringify(weeklyMission));
+                refreshHomeWeeklyStatus();
+              }
+              rewardBanner.textContent = res.rewardMessage;
+              rewardBanner.classList.remove("hidden");
+            }
+          })
+          .withFailureHandler(err => {
+            console.error(err);
+            syncStatusEl.textContent = "❌ 雲端寫入失敗：" + err.message;
+            syncStatusEl.style.color = "var(--pink-dark)";
+          })
+          .submitExamData(payload);
+        return;
+      }
+
+      try {
+        await fetch(GAS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        syncStatusEl.textContent = "✅ 成績已成功寫入 Google 試算表！";
+        syncStatusEl.style.color = "var(--mint-dark)";
+      } catch (err) {
+        console.error(err);
+        syncStatusEl.textContent = "❌ 雲端寫入失敗，已暫存於本機紀錄。";
+        syncStatusEl.style.color = "var(--pink-dark)";
+      }
+    }
+
+    function toggleReviewFilter() {
+      showAllReview = !showAllReview;
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      const listEl = document.getElementById("review-list");
+      const titleEl = document.getElementById("review-list-title");
+      const toggleBtn = document.getElementById("toggle-all-review-btn");
+
+      const wrongItems = quizResults.filter(r => !r.isAllCorrect);
+      const itemsToShow = showAllReview ? quizResults : wrongItems;
+
+      titleEl.textContent = showAllReview ? `📋 全部作答明細 (${quizResults.length} 題)：` : `📝 答錯題目 (${wrongItems.length} 題)：`;
+      toggleBtn.textContent = showAllReview ? "只看錯題" : "看全部題目";
+      toggleBtn.classList.toggle("hidden", wrongItems.length === 0 || wrongItems.length === quizResults.length);
+
+      if (itemsToShow.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; padding:14px; color:var(--mint-dark); font-weight:700;">🎉 全部都答對了，沒有錯題！</div>`;
+        return;
+      }
+
+      listEl.innerHTML = itemsToShow.map(item => {
+        const wHtml = item.isWordCorrect
+          ? (item.isFlexibleMatch
+              ? `<span class="diff-flex">${escapeHtml(item.userWord)}</span> ➡️ <span class="diff-good">${escapeHtml(item.wordObj.word)}</span>`
+              : `<span class="diff-good">${escapeHtml(item.wordObj.word)}</span>`)
+          : `<span class="diff-bad">${escapeHtml(item.userWord)}</span> ➡️ <span class="diff-good">${escapeHtml(item.wordObj.word)}</span>`;
+
+        const targetPosText = formatPosListDisplay(item.wordObj.pos, true);
+        const userPosText = item.userPosList && item.userPosList.length > 0 ? formatPosListDisplay(item.userPosList, true) : "未選";
+
+        const pHtml = item.isPosCorrect
+          ? `<span class="diff-good">${escapeHtml(targetPosText)}</span>`
+          : `<span class="diff-bad">${escapeHtml(userPosText)}</span> ➡️ <span class="diff-good">${escapeHtml(targetPosText)}</span>`;
+
+        return `
+          <div class="review-item ${item.isAllCorrect ? "correct" : "wrong"}">
+            <div style="flex:1;">
+              <div style="font-size:1.05rem; margin-bottom:4px;">
+                <span>${item.isAllCorrect ? "✅" : "❌"}</span>
+                <b>${escapeHtml(item.wordObj.chinese)}</b>
+                <span style="font-size:0.85rem; color:var(--text-sub);">(${escapeHtml(item.wordObj.lesson)})</span>
+              </div>
+              <div style="font-size:0.95rem;">
+                單字：${wHtml} ｜ 詞性：${pHtml}
+              </div>
+            </div>
+            <button class="mini-chip" onclick="speakEnglishWord('${escapeHtml(item.wordObj.word).replace(/'/g, "\'")}')">🔊 發音</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openHistoryView(isRestore = false) {
+      activeView = "history";
+      if (!isRestore) saveSessionState();
+      hideAllViews();
+      document.getElementById("history-view").classList.remove("hidden");
+      loadHistoryRecords(false);
+    }
+
+    function renderRewardLogs(logs) {
+      const el = document.getElementById("reward-history-list");
+      if (!el) return;
+      const twoMonthsLogs = filterLastTwoMonths(logs);
+      const filtered = historyFilter === "ALL"
+        ? twoMonthsLogs
+        : twoMonthsLogs.filter(x => !x.student || String(x.student).trim() === historyFilter);
+
+      if (!filtered || filtered.length === 0) {
+        el.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-sub); font-weight:700;">近 2 個月尚無發放或扣分紀錄</div>`;
+        return;
+      }
+
+      el.innerHTML = filtered.map(item => {
+        const isPenalty = item.type === "PENALTY" || Number(item.minutes) < 0;
+        const absMin = Math.abs(Number(item.minutes) || 0);
+        const signStr = isPenalty ? `-${absMin} 分` : `+${absMin} 分`;
+        const badgeCls = isPenalty ? "score-low" : "score-high";
+        const who = item.student ? `🧒 ${escapeHtml(item.student)} ｜ ` : "";
+        const cleanTimestamp = appendWeekday(item.timestamp);
+        return `
+          <div class="reward-log-card ${isPenalty ? "penalty" : ""}">
+            <div class="history-header">
+              <div>
+                <span style="font-weight:900; color:var(--text-main);">${who}${escapeHtml(item.reason || (isPenalty ? "扣分" : "獎勵券"))}</span>
+                <span style="font-size:0.86rem; color:var(--text-sub); margin-left:8px;">${escapeHtml(cleanTimestamp)}</span>
+              </div>
+              <span class="score-badge ${badgeCls}">${signStr}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function applyCloudRecords(records, showAlert, rewardList) {
+      if (Array.isArray(records)) {
+        cloudRecords = records;
+        renderHistoryList(cloudRecords);
+      }
+      if (Array.isArray(rewardList)) {
+        cloudRewardLogs = filterLastTwoMonths(rewardList);
+        renderRewardLogs(cloudRewardLogs);
+      } else {
+        renderRewardLogs(localRewardLogs);
+      }
+      if (showAlert) showToast("✅ 已更新最新成績與發放紀錄");
+    }
+
+    async function loadHistoryRecords(showAlert = false) {
+      renderHistoryList(localRecords);
+      renderRewardLogs(localRewardLogs);
+
+      if (IS_GAS_ENV) {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (Array.isArray(res)) {
+              applyCloudRecords(res, showAlert, null);
+            } else if (res && typeof res === "object") {
+              applyCloudRecords(res.records || [], showAlert, res.rewardLogs || null);
+            }
+          })
+          .withFailureHandler(() => {
+            if (showAlert) showToast("ℹ️ 目前顯示本機紀錄");
+          })
+          .getHistoryAndRewardData();
+        return;
+      }
+
+      try {
+        const res = await fetch(GAS_URL + "?action=getRecords");
+        const data = await res.json();
+        if (data.status === "ok") {
+          applyCloudRecords(data.records, showAlert, data.rewardLogs || null);
+        }
+      } catch (err) {
+        if (showAlert) showToast("ℹ️ 目前顯示本機紀錄");
+      }
+    }
+
+    function filterHistory(studentFilter, btn) {
+      historyFilter = studentFilter;
+      document.querySelectorAll("#history-filter-group .mini-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const source = cloudRecords.length > 0 ? cloudRecords : localRecords;
+      const rSource = cloudRewardLogs.length > 0 ? cloudRewardLogs : localRewardLogs;
+      renderHistoryList(source);
+      renderRewardLogs(rSource);
+    }
+
+    function renderHistoryList(records) {
+      const listEl = document.getElementById("history-list");
+      const filtered = historyFilter === "ALL"
+        ? records
+        : records.filter(r => String(r.student).trim() === historyFilter);
+
+      if (!filtered || filtered.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-sub); font-weight:700;">目前還沒有成績紀錄喔！快去挑戰一場吧 🚀</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((r, idx) => {
+        const sc = Number(r.score) || 0;
+        const badgeCls = sc >= 90 ? "score-high" : (sc >= 70 ? "score-mid" : "score-low");
+        const dateWithWeek = appendWeekday(r.timestamp);
+        const durationLabel = formatDurationMinutes(r.durationSec);
+        const wrongList = parseWrongDetailsList(r.wrongDetails);
+        const drawerId = `wrong-drawer-${idx}`;
+
+        let wrongDrawerHtml = "";
+        if (wrongList.length === 0) {
+          wrongDrawerHtml = `<div class="wrong-drawer-toggle clean">✅ 錯題：無（全對）</div>`;
+        } else {
+          const rowsHtml = wrongList.map((entry, wIdx) => {
+            const parsed = parseWrongDetailItem(entry);
+            if (!parsed.spellText && !parsed.posText) {
+              return `<div class="wrong-item-card"><div class="wrong-item-word">${wIdx + 1}. ${escapeHtml(parsed.raw)}</div></div>`;
+            }
+            const spellBadge = parsed.spellOk
+              ? `<span class="tag-ok">✅ ${escapeHtml(parsed.spellText)}</span>`
+              : `<span class="tag-err">❌ ${escapeHtml(parsed.spellText)}</span>`;
+            const posBadge = parsed.posOk
+              ? `<span class="tag-ok">✅ ${escapeHtml(parsed.posText)}</span>`
+              : `<span class="tag-err">❌ ${escapeHtml(parsed.posText)}</span>`;
+            const ansPosBadge = parsed.ansPos
+              ? `<span class="ans-pos-pill">正解詞性：${escapeHtml(parsed.ansPos)}</span>`
+              : "";
+
+            return `
+              <div class="wrong-item-card">
+                <div class="wrong-item-word">
+                  <span>${wIdx + 1}. 正解：${escapeHtml(parsed.word)}</span>
+                  ${ansPosBadge}
+                </div>
+                <div class="wrong-item-line">${spellBadge} ${posBadge}</div>
+              </div>
+            `;
+          }).join("");
+
+          wrongDrawerHtml = `
+            <button type="button" class="wrong-drawer-toggle" data-count-text=" (${wrongList.length} 題)" onclick="toggleHistoryDrawer('${drawerId}', this)">
+              ▸ 展開 (${wrongList.length} 題) 錯題明細
+            </button>
+            <div id="${drawerId}" class="wrong-drawer-panel hidden">${rowsHtml}</div>
+          `;
+        }
+
+        return `
+          <div class="history-card">
+            <div class="history-header">
+              <div>
+                <span style="font-weight:900; font-size:1.08rem; color:var(--grape-dark);">🧒 ${escapeHtml(r.student)}</span>
+                <span style="font-size:0.88rem; color:var(--text-sub); margin-left:8px;">${escapeHtml(dateWithWeek)}</span>
+              </div>
+              <span class="score-badge ${badgeCls}">${sc} 分 (${r.correctCount}/${r.totalQuestions})</span>
+            </div>
+            <div style="font-size:0.92rem; color:var(--text-main); margin-bottom:6px;">
+              <b>範圍：</b>${escapeHtml(r.selectedLessons)} ｜ <b>模式：</b>${escapeHtml(r.mode)} ｜ <b>耗時：</b>${durationLabel}
+            </div>
+            ${wrongDrawerHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function retryWrongOnly() {
+      const wrongWords = quizResults.filter(r => !r.isAllCorrect).map(r => r.wordObj);
+      if (wrongWords.length > 0) {
+        startQuiz(wrongWords, false);
+      }
+    }
+
+    function backToHome() {
+      activeView = "setup";
+      isOfficialExam = false;
+      isEditingFromReview = false;
+      sessionStorage.removeItem("candy_quiz_session");
+      document.getElementById("gamepass-reward-banner").classList.add("hidden");
+      document.getElementById("exit-guard-overlay").classList.add("hidden");
+      hideAllViews();
+      document.getElementById("setup-view").classList.remove("hidden");
+      renderLessonChips(false);
+      refreshHomeWeeklyStatus();
+    }
+  </script>
+</body>
+</html>
