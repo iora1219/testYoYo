@@ -38,6 +38,10 @@
       user-select: none;
     }
 
+    html, body {
+      overscroll-behavior-x: none;
+    }
+
     body {
       margin: 0;
       padding: 0;
@@ -314,6 +318,8 @@
       font-weight: 900;
       color: #663C00;
       font-size: 0.95rem;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .quiz-top-bar {
@@ -783,24 +789,60 @@
     }
 
     .day-box {
+      position: relative;
       background: #FAF8FC;
-      border: 2px solid var(--border-soft);
+      border: 2.5px solid var(--border-soft);
       border-radius: 16px;
       padding: 10px 8px;
       text-align: center;
       font-size: 0.9rem;
+      overflow: hidden;
+      transition: all 0.15s;
+    }
+
+    .day-box.today {
+      border-color: var(--lemon-dark);
+      background: #FFFDF0;
+      box-shadow: 0 4px 12px rgba(245, 159, 0, 0.22);
     }
 
     .day-box.done {
-      background: var(--mint-light);
-      border-color: var(--mint);
-      color: var(--mint-dark);
+      background: #ECFDF5;
+      border-color: var(--mint-dark);
+      color: #0B5E42;
+    }
+
+    .day-box .today-tag {
+      display: inline-block;
+      background: var(--lemon);
+      color: #5C3C00;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 8px;
+      margin-bottom: 3px;
     }
 
     .day-box .pts {
       font-size: 1.15rem;
       font-weight: 900;
       margin-top: 2px;
+    }
+
+    .pass-stamp {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 1px 8px;
+      border: 2px solid #12B886;
+      border-radius: 8px;
+      color: #087F5B;
+      background: #FFFFFF;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      transform: rotate(-4deg);
+      box-shadow: 0 2px 0 rgba(18, 184, 134, 0.25);
     }
 
     .school-score-grid {
@@ -1008,51 +1050,101 @@
       margin-bottom: 10px;
     }
 
-    /* 歷史錯題抽屜樣式 */
     .wrong-drawer-toggle {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--pink-light);
-      color: var(--pink-dark);
-      border: 2px solid #FFACC7;
+      background: #FFE3EC;
+      color: #C92A2A;
+      border: 2px solid #FF87AB;
       border-radius: 14px;
-      padding: 5px 12px;
-      font-size: 0.88rem;
+      padding: 6px 13px;
+      font-size: 0.9rem;
       font-weight: 900;
       cursor: pointer;
       margin-top: 4px;
     }
 
     .wrong-drawer-toggle.clean {
-      background: var(--mint-light);
-      color: var(--mint-dark);
-      border-color: #A3EBB8;
+      background: #D3F9D8;
+      color: #1B7A43;
+      border-color: #69DB7C;
       cursor: default;
     }
 
     .wrong-drawer-panel {
-      margin-top: 8px;
-      background: #FFF9FA;
-      border: 2px solid #FFE0EA;
-      border-radius: 14px;
-      padding: 8px 12px;
+      margin-top: 10px;
+      background: #FFFFFF;
+      border: 2px solid #E5D4F0;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wrong-item-card {
+      background: #F8F9FA;
+      border: 1.5px solid #DEE2E6;
+      border-radius: 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .wrong-drawer-row {
-      font-size: 0.88rem;
-      color: var(--text-main);
-      padding: 4px 6px;
-      border-bottom: 1px dashed #F3D5DF;
-      line-height: 1.45;
-      word-break: break-word;
+    .wrong-item-word {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: #2B2D42;
+      border-bottom: 1px dashed #CED4DA;
+      padding-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    .wrong-drawer-row:last-child {
-      border-bottom: none;
+    .ans-pos-pill {
+      display: inline-block;
+      background: #E5DBFF;
+      color: #5F3DC4;
+      border: 1.5px solid #B197FC;
+      border-radius: 8px;
+      padding: 1px 8px;
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+
+    .wrong-item-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .tag-ok {
+      display: inline-block;
+      background: #D3F9D8;
+      color: #18643B;
+      border: 1.5px solid #51CF66;
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    .tag-err {
+      display: inline-block;
+      background: #FFE3E3;
+      color: #C92A2A;
+      border: 1.5px solid #FF6B6B;
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-weight: 900;
+      font-size: 0.85rem;
     }
 
     .reward-log-card {
@@ -1197,15 +1289,40 @@
             <button class="mini-chip" id="mission-active-toggle" onclick="toggleMissionActive()">🟢 本週有考試</button>
           </div>
 
-          <div style="font-size:0.95rem; font-weight:700; margin-bottom:8px;" id="mission-current-lessons">
-            目前範圍：尚未設定
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <div style="font-size:0.95rem; font-weight:700;" id="mission-current-lessons">
+              目前範圍：尚未設定
+            </div>
+            <div style="font-size:0.88rem; font-weight:900; color:#B45309; background:#FEF3C7; padding:3px 10px; border-radius:10px;" id="mission-today-stage-badge">
+              📍 今日階段：計算中...
+            </div>
           </div>
 
           <div class="status-strip" id="mission-day-strip">
-            <div class="day-box" id="day-box-sat"><div>週六</div><div class="pts">+20分</div></div>
-            <div class="day-box" id="day-box-sun"><div>週日</div><div class="pts">+20分</div></div>
-            <div class="day-box" id="day-box-mon"><div>週一</div><div class="pts">+10分</div></div>
-            <div class="day-box" id="day-box-tue"><div>週二 21:30前</div><div class="pts">+0分 (保底)</div></div>
+            <div class="day-box" id="day-box-sat">
+              <div class="today-tag hidden" id="today-tag-sat">📍 今天</div>
+              <div>週六</div>
+              <div class="pts">+20分</div>
+              <div class="pass-stamp hidden" id="pass-stamp-sat">PASS</div>
+            </div>
+            <div class="day-box" id="day-box-sun">
+              <div class="today-tag hidden" id="today-tag-sun">📍 今天</div>
+              <div>週日</div>
+              <div class="pts">+20分</div>
+              <div class="pass-stamp hidden" id="pass-stamp-sun">PASS</div>
+            </div>
+            <div class="day-box" id="day-box-mon">
+              <div class="today-tag hidden" id="today-tag-mon">📍 今天</div>
+              <div>週一</div>
+              <div class="pts">+10分</div>
+              <div class="pass-stamp hidden" id="pass-stamp-mon">PASS</div>
+            </div>
+            <div class="day-box" id="day-box-tue">
+              <div class="today-tag hidden" id="today-tag-tue">📍 今天</div>
+              <div>週二 21:30前</div>
+              <div class="pts">+0分 (保底)</div>
+              <div class="pass-stamp hidden" id="pass-stamp-tue">PASS</div>
+            </div>
           </div>
         </div>
 
@@ -1254,7 +1371,7 @@
 
     <div id="quiz-view" class="hidden">
       <div id="official-exam-bar" class="official-exam-bar hidden">
-        <span>🛡️ 正式週考計分中（切出畫面將自動作廢）</span>
+        <span>🛡️ 正式週考計分中（離開或重整將自動作廢）</span>
         <span id="official-reward-hint">今日全對獎勵：+20分</span>
       </div>
 
@@ -1329,7 +1446,7 @@
             <button class="kb-key token-btn" onclick="pressToken('SB')">SB</button>
             <button class="kb-key special" onclick="pressKey('/')">/</button>
             <button class="kb-key special" onclick="pressKey('-')">-</button>
-            <button class="kb-key special" onclick="pressKey('\'')">'</button>
+            <button class="kb-key special" onclick="pressKey(''')">'</button>
             <button class="kb-key space-key" onclick="pressKey(' ')">␣</button>
             <button class="kb-key special" onclick="clearTyped()">🗑️</button>
           </div>
@@ -1383,7 +1500,7 @@
         </div>
         <h2 style="margin:4px 0; color:var(--pink-dark);" id="result-comment">太棒了！全對過關！🎉</h2>
         <p style="color:var(--text-sub); font-weight:700; margin-top:4px;" id="result-stats">
-          答對 10 / 10 題 ｜ 耗時 45 秒
+          答對 10 / 10 題 ｜ 耗時 1 分鐘
         </p>
 
         <div id="gamepass-reward-banner" class="reward-banner hidden"></div>
@@ -1434,6 +1551,7 @@
 
   </div>
 
+  <!-- 家長密碼輸入彈窗 -->
   <div id="pin-overlay" class="feedback-overlay hidden">
     <div class="feedback-card" style="border-color:var(--grape); max-width:360px;">
       <div style="font-size:2.6rem;">🔐</div>
@@ -1446,6 +1564,22 @@
     </div>
   </div>
 
+  <!-- 正式週考：防止手滑返回／離開確認彈窗 -->
+  <div id="exit-guard-overlay" class="feedback-overlay hidden">
+    <div class="feedback-card wrong" style="max-width:380px;">
+      <div style="font-size:2.8rem;">🛑</div>
+      <div style="font-size:1.32rem; font-weight:900; color:var(--pink-dark); margin:6px 0;">確定要離開正式週考嗎？</div>
+      <div style="font-size:0.95rem; color:var(--text-sub); line-height:1.55; margin-bottom:18px;">
+        正式週考進行中若離開，<b>本場成績將直接作廢</b>，且必須重新找家長輸入密碼才能再考！
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="candy-cta" style="flex:1.4; padding:12px; font-size:1.08rem; background:linear-gradient(180deg, #38D9A9, #20B889); box-shadow:0 5px 0 #12805E;" onclick="stayInOfficialExam()">繼續考試</button>
+        <button class="pill-btn" style="flex:1; border-color:var(--pink); color:var(--pink-dark);" onclick="confirmAbortOfficialExam()">作廢離開</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 測驗模式：單題即時回饋彈窗 -->
   <div id="feedback-overlay" class="feedback-overlay hidden">
     <div class="feedback-card" id="feedback-card">
       <div class="fb-emoji" id="fb-emoji">🎉</div>
@@ -1602,7 +1736,13 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} (${w}) ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    // 排除括號、斜線與 ... / … 的干擾
+    function formatDurationMinutes(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      if (s === 0) return "0 分鐘";
+      const mins = Math.max(1, Math.round(s / 60));
+      return `${mins} 分鐘`;
+    }
+
     function cleanPunctuationForCompare(str) {
       return String(str || "")
         .toLowerCase()
@@ -1727,7 +1867,39 @@
       return 0;
     }
 
-    // 將錯題摘要字串拆解為逐筆陣列，避免黏在一起[cite: 12]
+    // 查詢題庫取得該單字對應的正確詞性（若含多個詞性則以 / 串接）
+    function findCorrectPosForWord(wordText) {
+      const target = String(wordText || "").trim().toLowerCase();
+      if (!target || !Array.isArray(wordBank)) return "";
+      const found = wordBank.find(w => String(w.word || "").trim().toLowerCase() === target);
+      if (!found || !found.pos) return "";
+      const tokens = sortPosList(splitPosTokens(found.pos));
+      return tokens.join(" / ");
+    }
+
+    function parseWrongDetailItem(rawEntry) {
+      const s = String(rawEntry || "").trim();
+      const m = s.match(/^(.+?)\(\s*拼\s*:\s*(.+?)\s*\/\s*詞性\s*:\s*(.+?)\s*\)$/);
+      if (!m) {
+        return { word: s, spellText: "", spellOk: false, posText: "", posOk: false, ansPos: "", raw: s };
+      }
+      const word = m[1].trim();
+      const spellRaw = m[2].trim();
+      const posRaw = m[3].trim();
+      const spellOk = (spellRaw === "✓" || spellRaw === "✔" || spellRaw === "對");
+      const posOk = (posRaw === "✓" || posRaw === "✔" || posRaw === "對");
+      const ansPos = findCorrectPosForWord(word);
+      return {
+        word,
+        spellText: spellOk ? "拼字正確" : `你拼：${spellRaw}`,
+        spellOk,
+        posText: posOk ? "詞性正確" : `你選：${posRaw}`,
+        posOk,
+        ansPos,
+        raw: s
+      };
+    }
+
     function parseWrongDetailsList(wrongDetailsStr) {
       const raw = String(wrongDetailsStr || "").trim();
       if (!raw || raw === "無") return [];
@@ -1795,9 +1967,54 @@
     let quizResults = [];
     let showAllReview = false;
 
+    function armOfficialExamGuard() {
+      if (window.history && window.history.pushState) {
+        try {
+          window.history.pushState({ candyExamGuard: Date.now() }, "", window.location.href);
+        } catch (e) {}
+      }
+    }
+
+    function showExitGuardModal() {
+      document.getElementById("exit-guard-overlay").classList.remove("hidden");
+    }
+
+    function stayInOfficialExam() {
+      document.getElementById("exit-guard-overlay").classList.add("hidden");
+      armOfficialExamGuard();
+    }
+
+    function confirmAbortOfficialExam() {
+      document.getElementById("exit-guard-overlay").classList.add("hidden");
+      window.speechSynthesis.cancel();
+      isOfficialExam = false;
+      activeView = "setup";
+      sessionStorage.removeItem("candy_quiz_session");
+      hideAllViews();
+      document.getElementById("setup-view").classList.remove("hidden");
+      refreshHomeWeeklyStatus();
+      showToast("⚠️ 正式週考已作廢，請重新找家長解鎖");
+    }
+
+    window.addEventListener("popstate", () => {
+      if (isOfficialExam && (activeView === "quiz" || activeView === "paper-review")) {
+        armOfficialExamGuard();
+        showExitGuardModal();
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (isOfficialExam && (activeView === "quiz" || activeView === "paper-review")) {
+        e.preventDefault();
+        e.returnValue = "正式週考進行中，離開將作廢！";
+        return e.returnValue;
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
       if (activeView !== "quiz") return;
       if (document.getElementById("pin-overlay") && !document.getElementById("pin-overlay").classList.contains("hidden")) return;
+      if (document.getElementById("exit-guard-overlay") && !document.getElementById("exit-guard-overlay").classList.contains("hidden")) return;
 
       const key = e.key;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1845,8 +2062,10 @@
         isOfficialExam = false;
         activeView = "setup";
         sessionStorage.removeItem("candy_quiz_session");
+        document.getElementById("exit-guard-overlay").classList.add("hidden");
         hideAllViews();
         document.getElementById("setup-view").classList.remove("hidden");
+        refreshHomeWeeklyStatus();
         alert("⚠️ 正式週考進行中切出畫面，本次考試已自動作廢！請重新找家長解鎖。");
       }
     });
@@ -1938,8 +2157,10 @@
           document.getElementById("quiz-view").classList.remove("hidden");
           renderDynamicPosButtons();
           setupQuizModeUI();
+          if (isOfficialExam) armOfficialExamGuard();
           loadQuestion(false, true);
         } else if (activeView === "paper-review" && quizQueue.length > 0) {
+          if (isOfficialExam) armOfficialExamGuard();
           showPaperReviewScreen(true);
         } else if (activeView === "result" && quizResults.length > 0) {
           hideAllViews();
@@ -2106,7 +2327,9 @@
       if (day === 0) return { key: "sun", label: "週日", points: 20, eligible: true };
       if (day === 1) return { key: "mon", label: "週一", points: 10, eligible: true };
       if (day === 2 && mins <= (21 * 60 + 30)) return { key: "tue", label: "週二 21:30前", points: 0, eligible: true };
-      return { key: "other", label: "非獎勵時段", points: 0, eligible: false };
+      if (day === 2) return { key: "tue_late", label: "週二已逾時 (21:30後)", points: 0, eligible: false };
+      if (day === 3) return { key: "wed", label: "週三正式考試日", points: 0, eligible: false };
+      return { key: "other", label: "週四/五準備期", points: 0, eligible: false };
     }
 
     function renderMissionUI() {
@@ -2130,11 +2353,33 @@
       document.getElementById("mission-current-lessons").textContent =
         lessonsArr.length > 0 ? `已設定範圍：${lessonsArr.join(", ")}` : "已設定範圍：尚未設定";
 
+      const todayInfo = getTodayRewardInfo();
+      const stageBadge = document.getElementById("mission-today-stage-badge");
+      if (!weeklyMission.isActive) {
+        stageBadge.textContent = "⚪ 本週免考";
+      } else if (todayInfo.eligible) {
+        stageBadge.textContent = `📍 今日階段：${todayInfo.label} (+${todayInfo.points}分)`;
+      } else {
+        stageBadge.textContent = `📍 今日狀態：${todayInfo.label}`;
+      }
+
       const claimed = weeklyMission.claimedDays || {};
-      document.getElementById("day-box-sat").classList.toggle("done", !!claimed.sat);
-      document.getElementById("day-box-sun").classList.toggle("done", !!claimed.sun);
-      document.getElementById("day-box-mon").classList.toggle("done", !!claimed.mon);
-      document.getElementById("day-box-tue").classList.toggle("done", !!claimed.tue || !!weeklyMission.passedThisWeek);
+      const dayKeys = ["sat", "sun", "mon", "tue"];
+      dayKeys.forEach(k => {
+        const box = document.getElementById(`day-box-${k}`);
+        const todayTag = document.getElementById(`today-tag-${k}`);
+        const passStamp = document.getElementById(`pass-stamp-${k}`);
+
+        const isDone = (k === "tue")
+          ? (!!claimed.tue || !!weeklyMission.passedThisWeek)
+          : !!claimed[k];
+        const isToday = (todayInfo.key === k);
+
+        box.classList.toggle("done", isDone);
+        box.classList.toggle("today", isToday);
+        if (todayTag) todayTag.classList.toggle("hidden", !isToday);
+        if (passStamp) passStamp.classList.toggle("hidden", !isDone);
+      });
 
       const grid = document.getElementById("mission-lesson-grid");
       grid.innerHTML = "";
@@ -2252,7 +2497,7 @@
       const todayInfo = getTodayRewardInfo();
       const hintEl = document.getElementById("official-reward-hint");
       if (!todayInfo.eligible) {
-        hintEl.textContent = "目前非週六～週二時段（僅練習不發券）";
+        hintEl.textContent = `${todayInfo.label}（僅練習不發券）`;
       } else if (weeklyMission.claimedDays && weeklyMission.claimedDays[todayInfo.key]) {
         hintEl.textContent = `${todayInfo.label}獎勵已領過`;
       } else {
@@ -2463,6 +2708,10 @@
 
       hideAllViews();
       document.getElementById("quiz-view").classList.remove("hidden");
+
+      if (isOfficialExam) {
+        armOfficialExamGuard();
+      }
 
       renderDynamicPosButtons();
       setupQuizModeUI();
@@ -2864,6 +3113,10 @@
     }
 
     function abortQuiz() {
+      if (isOfficialExam) {
+        showExitGuardModal();
+        return;
+      }
       if (confirm("確定要結束目前作答並回到首頁嗎？")) {
         window.speechSynthesis.cancel();
         backToHome();
@@ -2888,9 +3141,10 @@
       const correctCount = quizResults.filter(r => r.isAllCorrect).length;
       const score = Math.round((correctCount / total) * 100);
       const durationSec = Math.round((Date.now() - quizStartTime) / 1000);
+      const durationMinLabel = formatDurationMinutes(durationSec);
 
       document.getElementById("final-score").textContent = score;
-      document.getElementById("result-stats").textContent = `答對 ${correctCount} / ${total} 題 ｜ 耗時 ${durationSec} 秒`;
+      document.getElementById("result-stats").textContent = `答對 ${correctCount} / ${total} 題 ｜ 耗時 ${durationMinLabel}`;
 
       const commentEl = document.getElementById("result-comment");
       if (score === 100) commentEl.textContent = "🏆 滿分大滿貫！超級單字王！";
@@ -2973,6 +3227,14 @@
               if (res.issuedPoints && res.issuedPoints > 0) {
                 recordLocalRewardLog(selectedStudent, "VOUCHER", res.issuedPoints, `英文單字週考(${lessonsStr})`);
               }
+              const todayInfo = getTodayRewardInfo();
+              if (score === 100 && todayInfo.eligible && todayInfo.key !== "other") {
+                weeklyMission.claimedDays = weeklyMission.claimedDays || {};
+                weeklyMission.claimedDays[todayInfo.key] = true;
+                weeklyMission.passedThisWeek = true;
+                localStorage.setItem("candy_weekly_mission", JSON.stringify(weeklyMission));
+                refreshHomeWeeklyStatus();
+              }
               rewardBanner.textContent = res.rewardMessage;
               rewardBanner.classList.remove("hidden");
             }
@@ -3050,7 +3312,7 @@
                 單字：${wHtml} ｜ 詞性：${pHtml}
               </div>
             </div>
-            <button class="mini-chip" onclick="speakEnglishWord('${escapeHtml(item.wordObj.word).replace(/'/g, "\\'")}')">🔊 發音</button>
+            <button class="mini-chip" onclick="speakEnglishWord('${escapeHtml(item.wordObj.word).replace(/'/g, "\'")}')">🔊 發音</button>
           </div>
         `;
       }).join("");
@@ -3168,6 +3430,7 @@
         const sc = Number(r.score) || 0;
         const badgeCls = sc >= 90 ? "score-high" : (sc >= 70 ? "score-mid" : "score-low");
         const dateWithWeek = appendWeekday(r.timestamp);
+        const durationLabel = formatDurationMinutes(r.durationSec);
         const wrongList = parseWrongDetailsList(r.wrongDetails);
         const drawerId = `wrong-drawer-${idx}`;
 
@@ -3175,9 +3438,32 @@
         if (wrongList.length === 0) {
           wrongDrawerHtml = `<div class="wrong-drawer-toggle clean">✅ 錯題：無（全對）</div>`;
         } else {
-          const rowsHtml = wrongList.map((entry, wIdx) =>
-            `<div class="wrong-drawer-row"><b>${wIdx + 1}.</b> ${escapeHtml(entry)}</div>`
-          ).join("");
+          const rowsHtml = wrongList.map((entry, wIdx) => {
+            const parsed = parseWrongDetailItem(entry);
+            if (!parsed.spellText && !parsed.posText) {
+              return `<div class="wrong-item-card"><div class="wrong-item-word">${wIdx + 1}. ${escapeHtml(parsed.raw)}</div></div>`;
+            }
+            const spellBadge = parsed.spellOk
+              ? `<span class="tag-ok">✅ ${escapeHtml(parsed.spellText)}</span>`
+              : `<span class="tag-err">❌ ${escapeHtml(parsed.spellText)}</span>`;
+            const posBadge = parsed.posOk
+              ? `<span class="tag-ok">✅ ${escapeHtml(parsed.posText)}</span>`
+              : `<span class="tag-err">❌ ${escapeHtml(parsed.posText)}</span>`;
+            const ansPosBadge = parsed.ansPos
+              ? `<span class="ans-pos-pill">正解詞性：${escapeHtml(parsed.ansPos)}</span>`
+              : "";
+
+            return `
+              <div class="wrong-item-card">
+                <div class="wrong-item-word">
+                  <span>${wIdx + 1}. 正解：${escapeHtml(parsed.word)}</span>
+                  ${ansPosBadge}
+                </div>
+                <div class="wrong-item-line">${spellBadge} ${posBadge}</div>
+              </div>
+            `;
+          }).join("");
+
           wrongDrawerHtml = `
             <button type="button" class="wrong-drawer-toggle" data-count-text=" (${wrongList.length} 題)" onclick="toggleHistoryDrawer('${drawerId}', this)">
               ▸ 展開 (${wrongList.length} 題) 錯題明細
@@ -3196,7 +3482,7 @@
               <span class="score-badge ${badgeCls}">${sc} 分 (${r.correctCount}/${r.totalQuestions})</span>
             </div>
             <div style="font-size:0.92rem; color:var(--text-main); margin-bottom:6px;">
-              <b>範圍：</b>${escapeHtml(r.selectedLessons)} ｜ <b>模式：</b>${escapeHtml(r.mode)} ｜ <b>耗時：</b>${r.durationSec}秒
+              <b>範圍：</b>${escapeHtml(r.selectedLessons)} ｜ <b>模式：</b>${escapeHtml(r.mode)} ｜ <b>耗時：</b>${durationLabel}
             </div>
             ${wrongDrawerHtml}
           </div>
@@ -3217,6 +3503,7 @@
       isEditingFromReview = false;
       sessionStorage.removeItem("candy_quiz_session");
       document.getElementById("gamepass-reward-banner").classList.add("hidden");
+      document.getElementById("exit-guard-overlay").classList.add("hidden");
       hideAllViews();
       document.getElementById("setup-view").classList.remove("hidden");
       renderLessonChips(false);
