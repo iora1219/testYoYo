@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg-gradient: linear-gradient(135deg, #FFF5F8 0%, #F3F8FF 50%, #FFFBE6 100%);
@@ -893,6 +895,24 @@
       color: var(--pink-dark);
     }
 
+    .school-closed-box {
+      background: #F1F5F9;
+      border: 2px dashed #94A3B8;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      font-weight: 900;
+      color: #475569;
+      font-size: 1rem;
+      margin-top: 8px;
+    }
+
+    .school-closed-box.recorded {
+      background: #ECFDF5;
+      border: 2px solid var(--mint-dark);
+      color: #0B5E42;
+    }
+
     .feedback-overlay {
       position: fixed;
       inset: 0;
@@ -1338,8 +1358,12 @@
       </div>
 
       <div class="card">
-        <div class="section-title" style="font-size:1.15rem;">🏫 週三「學校」考試成績登記（同步 GamePass）</div>
-        <div class="school-score-grid">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div class="section-title" style="margin:0; font-size:1.15rem;">🏫 週三「學校」考試成績登記（同步 GamePass）</div>
+          <span id="school-recorded-badge" class="hidden" style="background:#D3F9D8; color:#18643B; border:1.5px solid #51CF66; border-radius:10px; padding:2px 10px; font-size:0.84rem; font-weight:900;">✅ 本週已結案</span>
+        </div>
+
+        <div class="school-score-grid" id="school-score-grid">
           <button class="score-tier-btn plus" onclick="submitSchoolExamResult(0, 60)">
             <div style="font-size:1.05rem;">🏆 全對</div>
             <div style="font-size:1.2rem; margin-top:2px;">+60 分</div>
@@ -1365,6 +1389,8 @@
             <div style="font-size:1.2rem; margin-top:2px;">-60 分</div>
           </button>
         </div>
+
+        <div id="school-closed-box" class="school-closed-box hidden"></div>
         <div id="school-sync-status" style="margin-top:10px; font-size:0.92rem; font-weight:700; text-align:center;"></div>
       </div>
     </div>
@@ -1446,7 +1472,7 @@
             <button class="kb-key token-btn" onclick="pressToken('SB')">SB</button>
             <button class="kb-key special" onclick="pressKey('/')">/</button>
             <button class="kb-key special" onclick="pressKey('-')">-</button>
-            <button class="kb-key special" onclick="pressKey(''')">'</button>
+            <button class="kb-key special" onclick="pressKey('\'')">'</button>
             <button class="kb-key space-key" onclick="pressKey(' ')">␣</button>
             <button class="kb-key special" onclick="clearTyped()">🗑️</button>
           </div>
@@ -1543,7 +1569,7 @@
         <div id="history-list"></div>
 
         <div style="margin-top:20px; padding-top:16px; border-top:2.5px dashed var(--border-soft);">
-          <div class="section-title" style="font-size:1.15rem; margin-bottom:10px;">🎁 發放 / 扣分紀錄（近 2 個月）</div>
+          <div class="section-title" style="font-size:1.15rem; margin-bottom:10px;">🎁 發放 / 扣分紀錄（近 30 天）</div>
           <div id="reward-history-list"></div>
         </div>
       </div>
@@ -1551,7 +1577,6 @@
 
   </div>
 
-  <!-- 家長密碼輸入彈窗 -->
   <div id="pin-overlay" class="feedback-overlay hidden">
     <div class="feedback-card" style="border-color:var(--grape); max-width:360px;">
       <div style="font-size:2.6rem;">🔐</div>
@@ -1564,7 +1589,6 @@
     </div>
   </div>
 
-  <!-- 正式週考：防止手滑返回／離開確認彈窗 -->
   <div id="exit-guard-overlay" class="feedback-overlay hidden">
     <div class="feedback-card wrong" style="max-width:380px;">
       <div style="font-size:2.8rem;">🛑</div>
@@ -1579,7 +1603,6 @@
     </div>
   </div>
 
-  <!-- 測驗模式：單題即時回饋彈窗 -->
   <div id="feedback-overlay" class="feedback-overlay hidden">
     <div class="feedback-card" id="feedback-card">
       <div class="fb-emoji" id="fb-emoji">🎉</div>
@@ -1595,6 +1618,26 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
+    const gamepassFirebaseConfig = {
+      apiKey: "AIzaSyDEzn_1MLl4V6Hmh32x1h57EWudnRNrhLE".replace(/ /g, ""),
+      databaseURL: "https://gamepass-ce52b-default-rtdb.asia-southeast1.firebasedatabase.app/",
+      projectId: "booking-2868f"
+    };
+    if (!firebase.apps.length) {
+      firebase.initializeApp(gamepassFirebaseConfig);
+    }
+    const gpCommandsRef = firebase.database().ref("gamepass_cloud/commands");
+
+    function pushDirectToGamePassFirebase(type, minutes, reason) {
+      if (!minutes || minutes === 0) return;
+      gpCommandsRef.push({
+        type: type,
+        minutes: Math.abs(Number(minutes)),
+        reason: reason,
+        time: Date.now()
+      });
+    }
+
     const GAS_URL = "https://script.google.com/macros/s/AKfycbxiN6OnlASxQH81x_3QqYG-jZDV4d5sIKEFbQMFY1Q_0bmIvq5amY7juu52qQUGFKNc/exec";
     const IS_GAS_ENV = (typeof google !== "undefined" && google.script && google.script.run);
     const DEFAULT_PARENT_PIN = "1219";
@@ -1924,9 +1967,39 @@
       }
     }
 
+    function filterRecentRecords(items, maxDays = 30) {
+      const cutoff = Date.now() - (maxDays * 24 * 60 * 60 * 1000);
+      return (items || []).filter(item => {
+        const raw = String(item.timestamp || item.time || "")
+          .replace(/[\(（]?(?:週|星期)[日一二三四五六][\)）]?/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        const m = raw.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (!m) return false;
+        const iso = `${m[1]}-${String(Number(m[2])).padStart(2, "0")}-${String(Number(m[3])).padStart(2, "0")}T00:00:00+08:00`;
+        const ts = Date.parse(iso);
+        if (isNaN(ts)) return false;
+        return ts >= cutoff;
+      });
+    }
+
+    function purgeStaleLocalStorageOnSync() {
+      const localCycle = computeLocalCurrentWeekCycle();
+      const cachedMission = JSON.parse(localStorage.getItem("candy_weekly_mission") || "null");
+      if (cachedMission && cachedMission.weekId !== localCycle.weekId) {
+        localStorage.removeItem("candy_weekly_mission");
+      }
+
+      localRecords = filterRecentRecords(localRecords, 30).slice(0, 50);
+      localStorage.setItem("candy_exam_records", JSON.stringify(localRecords));
+
+      localRewardLogs = filterRecentRecords(localRewardLogs, 30).slice(0, 80);
+      localStorage.setItem("candy_reward_logs", JSON.stringify(localRewardLogs));
+    }
+
     let wordBank = JSON.parse(localStorage.getItem("candy_vocab_cache") || "null") || DEFAULT_WORDS;
-    let localRecords = JSON.parse(localStorage.getItem("candy_exam_records") || "[]");
-    let localRewardLogs = JSON.parse(localStorage.getItem("candy_reward_logs") || "[]");
+    let localRecords = filterRecentRecords(JSON.parse(localStorage.getItem("candy_exam_records") || "[]"), 30);
+    let localRewardLogs = filterRecentRecords(JSON.parse(localStorage.getItem("candy_reward_logs") || "[]"), 30);
     let cloudRecords = [];
     let cloudRewardLogs = [];
     let historyFilter = "ALL";
@@ -1945,7 +2018,8 @@
       isActive: true,
       claimedDays: {},
       passedThisWeek: false,
-      schoolRecorded: false
+      schoolRecorded: false,
+      schoolRecordLabel: ""
     };
     let missionDraftLessons = new Set();
     let isOfficialExam = false;
@@ -2111,6 +2185,8 @@
     }
 
     function restoreAllState() {
+      purgeStaleLocalStorageOnSync();
+
       const savedSetup = JSON.parse(localStorage.getItem("candy_setup_state") || "null");
       if (savedSetup) {
         selectedStudent = savedSetup.selectedStudent || "哥哥";
@@ -2127,7 +2203,7 @@
       const cachedMission = JSON.parse(localStorage.getItem("candy_weekly_mission") || "null");
       if (cachedMission && cachedMission.weekId === localCycle.weekId) {
         weeklyMission = {
-          ...weeklyMission,
+          ...localCycle,
           ...cachedMission,
           claimedDays: cachedMission.claimedDays || {}
         };
@@ -2138,8 +2214,10 @@
           isActive: true,
           claimedDays: {},
           passedThisWeek: false,
-          schoolRecorded: false
+          schoolRecorded: false,
+          schoolRecordLabel: ""
         };
+        localStorage.setItem("candy_weekly_mission", JSON.stringify(weeklyMission));
       }
 
       document.querySelectorAll("#student-group .pill-btn").forEach(b => {
@@ -2190,14 +2268,29 @@
       }
     }
 
-    // 依據「考試紀錄」陣列自動推算當週（週六～週三）各階段是否已 PASS
     function derivePassStatusFromRecordsList(recordsList, cycle) {
       const derived = { sat: false, sun: false, mon: false, tue: false };
       let anyPassed = false;
-      if (!Array.isArray(recordsList)) return { claimedDays: derived, passedThisWeek: false };
+      let schoolRecorded = false;
+      let schoolRecordLabel = "";
+      if (!Array.isArray(recordsList)) {
+        return { claimedDays: derived, passedThisWeek: false, schoolRecorded: false, schoolRecordLabel: "" };
+      }
 
       recordsList.forEach(r => {
         const modeStr = String(r.mode || "");
+        const normTs = appendWeekday(r.timestamp);
+        const dateM = normTs.match(/^(\d{4}-\d{2}-\d{2})/);
+        if (!dateM) return;
+        const ymd = dateM[1];
+        if (ymd < cycle.cycleStartYmd || ymd > cycle.cycleEndYmd) return;
+
+        if (modeStr.includes("週三學校考")) {
+          schoolRecorded = true;
+          schoolRecordLabel = `${r.student || ""} ${r.mode}`.trim();
+          return;
+        }
+
         if (!modeStr.includes("正式週考")) return;
 
         const totalQ = Number(r.totalQuestions) || 0;
@@ -2205,12 +2298,6 @@
         const sc = Number(r.score) || 0;
         const isFull = (totalQ > 0 && correctQ === totalQ) || sc === 100;
         if (!isFull) return;
-
-        const normTs = appendWeekday(r.timestamp);
-        const dateM = normTs.match(/^(\d{4}-\d{2}-\d{2})/);
-        if (!dateM) return;
-        const ymd = dateM[1];
-        if (ymd < cycle.cycleStartYmd || ymd > cycle.cycleEndYmd) return;
 
         const timeM = normTs.match(/(\d{1,2}):(\d{2})/);
         const minsOfDay = timeM ? (Number(timeM[1]) * 60 + Number(timeM[2])) : 0;
@@ -2220,38 +2307,45 @@
           Number(ymd.slice(8, 10))
         )).getUTCDay();
 
-        if (wDay === 6) {
-          derived.sat = true;
-          anyPassed = true;
-        } else if (wDay === 0) {
-          derived.sun = true;
-          anyPassed = true;
-        } else if (wDay === 1) {
-          derived.mon = true;
-          anyPassed = true;
-        } else if (wDay === 2 && minsOfDay <= (21 * 60 + 30)) {
-          derived.tue = true;
-          anyPassed = true;
-        }
+        if (wDay === 6) { derived.sat = true; anyPassed = true; }
+        else if (wDay === 0) { derived.sun = true; anyPassed = true; }
+        else if (wDay === 1) { derived.mon = true; anyPassed = true; }
+        else if (wDay === 2 && minsOfDay <= (21 * 60 + 30)) { derived.tue = true; anyPassed = true; }
       });
 
-      return { claimedDays: derived, passedThisWeek: anyPassed };
+      return {
+        claimedDays: derived,
+        passedThisWeek: anyPassed,
+        schoolRecorded,
+        schoolRecordLabel
+      };
     }
 
     function applyDerivedPassFromRecords(recordsList) {
       const cycle = computeLocalCurrentWeekCycle();
       const derived = derivePassStatusFromRecordsList(recordsList, cycle);
       if (!weeklyMission.weekId || weeklyMission.weekId !== cycle.weekId) {
-        weeklyMission = { ...weeklyMission, ...cycle, claimedDays: {} };
+        weeklyMission = {
+          ...cycle,
+          lessons: weeklyMission.lessons || [],
+          isActive: weeklyMission.isActive !== undefined ? weeklyMission.isActive : true,
+          claimedDays: {},
+          passedThisWeek: false,
+          schoolRecorded: false,
+          schoolRecordLabel: ""
+        };
       }
       weeklyMission.claimedDays = {
-        ...(weeklyMission.claimedDays || {}),
         sat: !!((weeklyMission.claimedDays && weeklyMission.claimedDays.sat) || derived.claimedDays.sat),
         sun: !!((weeklyMission.claimedDays && weeklyMission.claimedDays.sun) || derived.claimedDays.sun),
         mon: !!((weeklyMission.claimedDays && weeklyMission.claimedDays.mon) || derived.claimedDays.mon),
         tue: !!((weeklyMission.claimedDays && weeklyMission.claimedDays.tue) || derived.claimedDays.tue)
       };
       weeklyMission.passedThisWeek = !!(weeklyMission.passedThisWeek || derived.passedThisWeek);
+      weeklyMission.schoolRecorded = !!(weeklyMission.schoolRecorded || derived.schoolRecorded);
+      if (derived.schoolRecordLabel) {
+        weeklyMission.schoolRecordLabel = derived.schoolRecordLabel;
+      }
       localStorage.setItem("candy_weekly_mission", JSON.stringify(weeklyMission));
       refreshHomeWeeklyStatus();
       if (activeView === "mission") {
@@ -2260,18 +2354,25 @@
     }
 
     async function syncMissionFromCloud() {
+      purgeStaleLocalStorageOnSync();
       const localCycle = computeLocalCurrentWeekCycle();
-      // 先用本機已有的紀錄推算一次
       applyDerivedPassFromRecords(localRecords);
 
       if (IS_GAS_ENV) {
         google.script.run
           .withSuccessHandler(res => {
-            if (res && res.ok && res.mission && res.mission.weekId === localCycle.weekId) {
+            if (res && res.ok && res.mission) {
+              const srvLes = Array.isArray(res.mission.lessons) ? res.mission.lessons : [];
+              const keepLes = srvLes.length > 0 ? srvLes : (weeklyMission.lessons || []);
               weeklyMission = {
+                ...localCycle,
                 ...res.mission,
-                claimedDays: { ...(weeklyMission.claimedDays || {}), ...(res.mission.claimedDays || {}) },
-                passedThisWeek: !!(res.mission.passedThisWeek || weeklyMission.passedThisWeek)
+                weekId: localCycle.weekId,
+                lessons: keepLes,
+                claimedDays: {
+                  ...(weeklyMission.claimedDays || {}),
+                  ...(res.mission.claimedDays || {})
+                }
               };
               localStorage.setItem("candy_weekly_mission", JSON.stringify(weeklyMission));
               refreshHomeWeeklyStatus();
@@ -2285,7 +2386,6 @@
         return;
       }
 
-      // GitHub Pages 環境：同時抓 getMission 與 getRecords，雙重確保任務範圍與 PASS 狀態同步
       try {
         const [mRes, rRes] = await Promise.all([
           fetch(`${GAS_URL}?action=getMission&student=${encodeURIComponent(selectedStudent)}`).catch(() => null),
@@ -2294,11 +2394,18 @@
 
         if (mRes && mRes.ok) {
           const mData = await mRes.json();
-          if (mData && mData.status === "ok" && mData.mission && mData.mission.weekId === localCycle.weekId) {
+          if (mData && mData.status === "ok" && mData.mission) {
+            const srvLes = Array.isArray(mData.mission.lessons) ? mData.mission.lessons : [];
+            const keepLes = srvLes.length > 0 ? srvLes : (weeklyMission.lessons || []);
             weeklyMission = {
+              ...localCycle,
               ...mData.mission,
-              claimedDays: { ...(weeklyMission.claimedDays || {}), ...(mData.mission.claimedDays || {}) },
-              passedThisWeek: !!(mData.mission.passedThisWeek || weeklyMission.passedThisWeek)
+              weekId: localCycle.weekId,
+              lessons: keepLes,
+              claimedDays: {
+                ...(weeklyMission.claimedDays || {}),
+                ...(mData.mission.claimedDays || {})
+              }
             };
             localStorage.setItem("candy_weekly_mission", JSON.stringify(weeklyMission));
             if (activeView === "mission") {
@@ -2310,8 +2417,17 @@
         if (rRes && rRes.ok) {
           const rData = await rRes.json();
           if (rData && rData.status === "ok" && Array.isArray(rData.records)) {
-            cloudRecords = rData.records;
+            const freshRecs = filterRecentRecords(rData.records, 30);
+            cloudRecords = freshRecs;
+            localRecords = freshRecs.slice(0, 50);
+            localStorage.setItem("candy_exam_records", JSON.stringify(localRecords));
             applyDerivedPassFromRecords(cloudRecords);
+          }
+          if (rData && Array.isArray(rData.rewardLogs)) {
+            const freshLogs = filterRecentRecords(rData.rewardLogs, 30);
+            cloudRewardLogs = freshLogs;
+            localRewardLogs = freshLogs.slice(0, 80);
+            localStorage.setItem("candy_reward_logs", JSON.stringify(localRewardLogs));
           }
         }
 
@@ -2348,6 +2464,9 @@
         activePosOptions = buildAllBankPosOptions();
         validateUnknownPosInBank();
         renderLessonChips(true);
+        if (activeView === "mission") {
+          renderMissionUI();
+        }
         if (!silent) showToast(`✅ 已同步 ${wordBank.length} 個單字`);
       } else {
         if (!silent) showToast("⚠️ 試算表內目前沒有單字");
@@ -2427,20 +2546,25 @@
     function computeLocalCurrentWeekCycle() {
       const now = new Date();
       const day = now.getDay();
-      const diffToWed = (3 - day + 7) % 7;
-      const wed = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToWed);
-      const tue = new Date(wed.getFullYear(), wed.getMonth(), wed.getDate() - 1);
-      const sat = new Date(wed.getFullYear(), wed.getMonth(), wed.getDate() - 4);
+      const diffFromSat = (day - 6 + 7) % 7;
+      const sat = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffFromSat);
+      const tue = new Date(sat.getFullYear(), sat.getMonth(), sat.getDate() + 3);
+      const wed = new Date(sat.getFullYear(), sat.getMonth(), sat.getDate() + 4);
+      const fri = new Date(sat.getFullYear(), sat.getMonth(), sat.getDate() + 6);
+
       const pad = n => String(n).padStart(2, "0");
-      const wedStr = `${wed.getFullYear()}-${pad(wed.getMonth() + 1)}-${pad(wed.getDate())}`;
-      const tueStr = `${tue.getFullYear()}-${pad(tue.getMonth() + 1)}-${pad(tue.getDate())} 21:30`;
       const satStr = `${sat.getFullYear()}-${pad(sat.getMonth() + 1)}-${pad(sat.getDate())}`;
+      const tueStr = `${tue.getFullYear()}-${pad(tue.getMonth() + 1)}-${pad(tue.getDate())} 21:30`;
+      const wedStr = `${wed.getFullYear()}-${pad(wed.getMonth() + 1)}-${pad(wed.getDate())}`;
+      const friStr = `${fri.getFullYear()}-${pad(fri.getMonth() + 1)}-${pad(fri.getDate())}`;
+
       return {
-        weekId: `WED-${wedStr}`,
+        weekId: `SAT-${satStr}`,
+        saturdayDate: satStr,
         wednesdayDate: wedStr,
         tuesdayDeadline: tueStr,
         cycleStartYmd: satStr,
-        cycleEndYmd: wedStr
+        cycleEndYmd: friStr
       };
     }
 
@@ -2453,15 +2577,20 @@
       const cachedMission = JSON.parse(localStorage.getItem("candy_weekly_mission") || "null");
 
       if (serverMission && serverMission.weekId) {
-        const prevClaimed = (cachedMission && cachedMission.weekId === localCycle.weekId) ? (cachedMission.claimedDays || {}) : {};
+        const srvLes = Array.isArray(serverMission.lessons) ? serverMission.lessons : [];
+        const prevLes = (cachedMission && Array.isArray(cachedMission.lessons)) ? cachedMission.lessons : (weeklyMission.lessons || []);
         weeklyMission = {
           ...localCycle,
           ...serverMission,
-          claimedDays: { ...prevClaimed, ...(serverMission.claimedDays || {}) },
-          passedThisWeek: !!(serverMission.passedThisWeek || (cachedMission && cachedMission.weekId === localCycle.weekId && cachedMission.passedThisWeek))
+          weekId: localCycle.weekId,
+          lessons: srvLes.length > 0 ? srvLes : prevLes,
+          claimedDays: {
+            ...((cachedMission && cachedMission.claimedDays) || {}),
+            ...(serverMission.claimedDays || {})
+          }
         };
-      } else if (cachedMission && cachedMission.weekId === localCycle.weekId) {
-        weeklyMission = { ...localCycle, ...cachedMission };
+      } else if (cachedMission && Array.isArray(cachedMission.lessons)) {
+        weeklyMission = { ...localCycle, ...cachedMission, weekId: localCycle.weekId };
       } else {
         weeklyMission = {
           ...localCycle,
@@ -2469,7 +2598,8 @@
           isActive: true,
           claimedDays: {},
           passedThisWeek: false,
-          schoolRecorded: false
+          schoolRecorded: false,
+          schoolRecordLabel: ""
         };
       }
 
@@ -2491,7 +2621,8 @@
       if (day === 2 && mins <= (21 * 60 + 30)) return { key: "tue", label: "週二 21:30前", points: 0, eligible: true };
       if (day === 2) return { key: "tue_late", label: "週二已逾時 (21:30後)", points: 0, eligible: false };
       if (day === 3) return { key: "wed", label: "週三正式考試日", points: 0, eligible: false };
-      return { key: "other", label: "週四/五準備期", points: 0, eligible: false };
+      if (day === 4) return { key: "thu", label: "週四結案維持期", points: 0, eligible: false };
+      return { key: "fri", label: "週五結案維持期", points: 0, eligible: false };
     }
 
     function renderMissionUI() {
@@ -2521,6 +2652,37 @@
       const lessonsArr = weeklyMission.lessons || [];
       document.getElementById("mission-current-lessons").textContent =
         lessonsArr.length > 0 ? `已設定範圍：${lessonsArr.join(", ")}` : "已設定範圍：尚未設定";
+
+      const isSchoolClosed = Boolean(weeklyMission.schoolRecorded || !weeklyMission.isActive);
+      const scoreGridEl = document.getElementById("school-score-grid");
+      const closedBoxEl = document.getElementById("school-closed-box");
+      const recBadge = document.getElementById("school-recorded-badge");
+
+      if (isSchoolClosed) {
+        scoreGridEl.classList.add("hidden");
+        closedBoxEl.classList.remove("hidden");
+        if (weeklyMission.schoolRecorded) {
+          closedBoxEl.classList.add("recorded");
+          closedBoxEl.textContent = weeklyMission.schoolRecordLabel
+            ? `✅ 已登記：${weeklyMission.schoolRecordLabel}`
+            : "✅ 本週學校考試已登記";
+          if (recBadge) {
+            recBadge.textContent = "✅ 本週已登記";
+            recBadge.classList.remove("hidden");
+          }
+        } else {
+          closedBoxEl.classList.remove("recorded");
+          closedBoxEl.textContent = "⚪ 本週免考（已結案）";
+          if (recBadge) {
+            recBadge.textContent = "⚪ 本週免考";
+            recBadge.classList.remove("hidden");
+          }
+        }
+      } else {
+        scoreGridEl.classList.remove("hidden");
+        closedBoxEl.classList.add("hidden");
+        if (recBadge) recBadge.classList.add("hidden");
+      }
 
       const todayInfo = getTodayRewardInfo();
       const stageBadge = document.getElementById("mission-today-stage-badge");
@@ -2639,7 +2801,6 @@
       }
       const lessonsTxt = (m.lessons && m.lessons.length > 0) ? m.lessons.join(", ") : "尚未設定範圍";
 
-      // 首頁過關狀態依「今天」所屬階段單獨判斷（每天任務與獎勵獨立計算）
       const todayInfo = getTodayRewardInfo();
       const claimed = m.claimedDays || {};
       const isTodayPassed = (todayInfo.key === "sat" || todayInfo.key === "sun" || todayInfo.key === "mon" || todayInfo.key === "tue")
@@ -2648,17 +2809,8 @@
 
       const stagePrefix = todayInfo.eligible ? `今日(${todayInfo.label})` : "本週";
       const passTxt = isTodayPassed ? `✅ ${stagePrefix}已全對過關` : `⏳ ${stagePrefix}尚未全對過關`;
-      el.textContent = `週三 ${cleanWed} ｜ 範圍：${lessonsTxt} ｜ ${passTxt}`;
-    }
-
-    function filterLastTwoMonths(items) {
-      const cutoff = Date.now() - (62 * 24 * 60 * 60 * 1000);
-      return (items || []).filter(item => {
-        const raw = String(item.timestamp || item.time || "").replace(/[\(（]?(?:週|星期)[日一二三四五六][\)）]?/g, "").replace(/\s+/g, " ").trim();
-        const ts = Date.parse(raw.replace(/-/g, "/"));
-        if (isNaN(ts)) return true;
-        return ts >= cutoff;
-      });
+      const schoolTag = m.schoolRecorded ? ` ｜ 🏫 ${m.schoolRecordLabel || "已登記"}` : "";
+      el.textContent = `週三 ${cleanWed} ｜ 範圍：${lessonsTxt} ｜ ${passTxt}${schoolTag}`;
     }
 
     function recordLocalRewardLog(student, type, minutes, reason) {
@@ -2670,7 +2822,7 @@
         reason: reason || ""
       };
       localRewardLogs.unshift(entry);
-      localRewardLogs = filterLastTwoMonths(localRewardLogs).slice(0, 200);
+      localRewardLogs = filterRecentRecords(localRewardLogs, 30).slice(0, 80);
       localStorage.setItem("candy_reward_logs", JSON.stringify(localRewardLogs));
     }
 
@@ -2706,6 +2858,11 @@
     }
 
     function submitSchoolExamResult(wrongCount, deltaMinutes) {
+      if (weeklyMission.schoolRecorded || !weeklyMission.isActive) {
+        showToast("⚠️ 本週已登記或已結案！");
+        return;
+      }
+
       const labelMap = {
         0: "全對 (+60分)",
         1: "錯1題 (+20分)",
@@ -2715,59 +2872,68 @@
         5: "全錯 (-60分)"
       };
       const label = labelMap[wrongCount] || "";
-      if (!confirm(`確定為「${selectedStudent}」登記週三學校考試【${label}】並同步到 GamePass 嗎？`)) {
+      if (!confirm(`確定為「${selectedStudent}」登記週三學校考試【${label}】並發送至 GamePass 嗎？`)) {
         return;
       }
 
       const statusEl = document.getElementById("school-sync-status");
-      statusEl.textContent = "⏳ 正在同步到 Google 試算表與 GamePass...";
+      statusEl.textContent = "⏳ 正在發送至 GamePass 與同步試算表...";
       statusEl.style.color = "var(--sky-dark)";
+
+      const lessonsStr = (weeklyMission.lessons || []).join(", ");
+      const gpReason = `週三學校考(${label}) - ${selectedStudent}`;
+
+      if (deltaMinutes > 0) {
+        pushDirectToGamePassFirebase("VOUCHER", deltaMinutes, gpReason);
+      } else if (deltaMinutes < 0) {
+        pushDirectToGamePassFirebase("PENALTY", Math.abs(deltaMinutes), gpReason);
+      }
 
       const payload = {
         action: "submitSchoolExam",
         weekId: weeklyMission.weekId,
         student: selectedStudent,
-        lessons: (weeklyMission.lessons || []).join(", "),
+        lessons: lessonsStr,
         wrongCount: wrongCount,
         minutes: deltaMinutes,
         label: label
       };
 
+      weeklyMission.schoolRecorded = true;
+      weeklyMission.schoolRecordLabel = `${selectedStudent} ${label}`;
+      localStorage.setItem("candy_weekly_mission", JSON.stringify(weeklyMission));
+
+      const rType = deltaMinutes < 0 ? "PENALTY" : "VOUCHER";
+      recordLocalRewardLog(selectedStudent, rType, deltaMinutes, `週三學校考(${label})`);
+
+      localRecords.unshift({
+        timestamp: formatNowWithWeekday(),
+        student: selectedStudent,
+        selectedLessons: lessonsStr || weeklyMission.weekId,
+        mode: `週三學校考 (${label})`,
+        totalQuestions: 0,
+        correctCount: 0,
+        score: deltaMinutes,
+        durationSec: 0,
+        wrongDetails: `同步 GamePass：${deltaMinutes >= 0 ? "+" + deltaMinutes : deltaMinutes} 分`
+      });
+      localRecords = filterRecentRecords(localRecords, 30).slice(0, 50);
+      localStorage.setItem("candy_exam_records", JSON.stringify(localRecords));
+
+      refreshHomeWeeklyStatus();
+      renderMissionUI();
+      statusEl.textContent = `✅ 已發送至 GamePass（${label}）！`;
+      statusEl.style.color = "var(--mint-dark)";
+
       if (IS_GAS_ENV) {
-        google.script.run
-          .withSuccessHandler(res => {
-            if (res && res.status === "ok") {
-              const rType = deltaMinutes < 0 ? "PENALTY" : "VOUCHER";
-              recordLocalRewardLog(selectedStudent, rType, deltaMinutes, `週三學校考(${label})`);
-              statusEl.textContent = `✅ 已登記【${label}】並同步至 GamePass！`;
-              statusEl.style.color = "var(--mint-dark)";
-            } else {
-              statusEl.textContent = "⚠️ " + (res && res.message ? res.message : "同步異常");
-              statusEl.style.color = "var(--pink-dark)";
-            }
-          })
-          .withFailureHandler(err => {
-            statusEl.textContent = "❌ 同步失敗：" + err.message;
-            statusEl.style.color = "var(--pink-dark)";
-          })
-          .submitSchoolExamToGamePass(payload);
+        google.script.run.submitSchoolExamToGamePass(payload);
       } else {
         fetch(GAS_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
-        })
-          .then(() => {
-            const rType = deltaMinutes < 0 ? "PENALTY" : "VOUCHER";
-            recordLocalRewardLog(selectedStudent, rType, deltaMinutes, `週三學校考(${label})`);
-            statusEl.textContent = `✅ 已登記【${label}】並送出同步至 GamePass！`;
-            statusEl.style.color = "var(--mint-dark)";
-          })
-          .catch(() => {
-            statusEl.textContent = "❌ 同步失敗，請檢查網路";
-            statusEl.style.color = "var(--pink-dark)";
-          });
+        }).catch(() => {});
       }
     }
 
@@ -3403,7 +3569,7 @@
         wrongDetails: wrongDetailsStr
       };
       localRecords.unshift(newLocalRec);
-      if (localRecords.length > 100) localRecords.pop();
+      localRecords = filterRecentRecords(localRecords, 30).slice(0, 50);
       localStorage.setItem("candy_exam_records", JSON.stringify(localRecords));
 
       const payload = {
@@ -3441,7 +3607,13 @@
         const todayInfo = getTodayRewardInfo();
         if (todayInfo.eligible && (todayInfo.key === "sat" || todayInfo.key === "sun" || todayInfo.key === "mon" || todayInfo.key === "tue")) {
           if (!weeklyMission.claimedDays[todayInfo.key] && todayInfo.points > 0) {
+            pushDirectToGamePassFirebase("VOUCHER", todayInfo.points, `英文單字週考(${todayInfo.label}全對：${lessonsStr}) - ${selectedStudent}`);
             recordLocalRewardLog(selectedStudent, "VOUCHER", todayInfo.points, `英文單字週考(${todayInfo.label}全對：${lessonsStr})`);
+            rewardBanner.textContent = `🎁 恭喜全對！已直接發送 +${Number(todayInfo.points) || 0} 分獎勵券至 GamePass！`;
+            rewardBanner.classList.remove("hidden");
+          } else if (todayInfo.key === "tue") {
+            rewardBanner.textContent = "🛡️ 週二 21:30 前全對過關（+0分，已解除本週扣分）！";
+            rewardBanner.classList.remove("hidden");
           }
           weeklyMission.claimedDays[todayInfo.key] = true;
         }
@@ -3454,17 +3626,9 @@
 
       if (IS_GAS_ENV) {
         google.script.run
-          .withSuccessHandler(res => {
+          .withSuccessHandler(() => {
             syncStatusEl.textContent = "✅ 成績已成功寫入 Google 試算表！";
             syncStatusEl.style.color = "var(--mint-dark)";
-
-            if (wasOfficial && res && res.rewardMessage) {
-              if (res.issuedPoints && res.issuedPoints > 0) {
-                recordLocalRewardLog(selectedStudent, "VOUCHER", res.issuedPoints, `英文單字週考(${lessonsStr})`);
-              }
-              rewardBanner.textContent = res.rewardMessage;
-              rewardBanner.classList.remove("hidden");
-            }
           })
           .withFailureHandler(err => {
             console.error(err);
@@ -3556,13 +3720,13 @@
     function renderRewardLogs(logs) {
       const el = document.getElementById("reward-history-list");
       if (!el) return;
-      const twoMonthsLogs = filterLastTwoMonths(logs);
+      const recentLogs = filterRecentRecords(logs, 30);
       const filtered = historyFilter === "ALL"
-        ? twoMonthsLogs
-        : twoMonthsLogs.filter(x => !x.student || String(x.student).trim() === historyFilter);
+        ? recentLogs
+        : recentLogs.filter(x => !x.student || String(x.student).trim() === historyFilter);
 
       if (!filtered || filtered.length === 0) {
-        el.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-sub); font-weight:700;">近 2 個月尚無發放或扣分紀錄</div>`;
+        el.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-sub); font-weight:700;">近 30 天尚無發放或扣分紀錄</div>`;
         return;
       }
 
@@ -3589,12 +3753,18 @@
 
     function applyCloudRecords(records, showAlert, rewardList) {
       if (Array.isArray(records)) {
-        cloudRecords = records;
+        const freshRecs = filterRecentRecords(records, 30);
+        cloudRecords = freshRecs;
+        localRecords = freshRecs.slice(0, 50);
+        localStorage.setItem("candy_exam_records", JSON.stringify(localRecords));
         renderHistoryList(cloudRecords);
         applyDerivedPassFromRecords(cloudRecords);
       }
       if (Array.isArray(rewardList)) {
-        cloudRewardLogs = filterLastTwoMonths(rewardList);
+        const freshLogs = filterRecentRecords(rewardList, 30);
+        cloudRewardLogs = freshLogs;
+        localRewardLogs = freshLogs.slice(0, 80);
+        localStorage.setItem("candy_reward_logs", JSON.stringify(localRewardLogs));
         renderRewardLogs(cloudRewardLogs);
       } else {
         renderRewardLogs(localRewardLogs);
