@@ -1340,7 +1340,7 @@
             <div class="day-box" id="day-box-tue">
               <div class="today-tag hidden" id="today-tag-tue">📍 今天</div>
               <div>週二 21:30前</div>
-              <div class="pts">+0分 (保底)</div>
+              <div class="pts">+0分</div>
               <div class="pass-stamp hidden" id="pass-stamp-tue">PASS</div>
             </div>
           </div>
@@ -1354,13 +1354,13 @@
           <div class="lesson-grid" id="mission-lesson-grid"></div>
         </div>
 
-        <button class="candy-cta" id="start-official-btn" onclick="startOfficialWeeklyExam()">🔥 立刻考試（全對同步 GamePass）</button>
+        <button class="candy-cta" id="start-official-btn" onclick="startOfficialWeeklyExam()">🔥 立刻考試</button>
       </div>
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <div class="section-title" style="margin:0; font-size:1.15rem;">🏫 週三「學校」考試成績登記（同步 GamePass）</div>
-          <span id="school-recorded-badge" class="hidden" style="background:#D3F9D8; color:#18643B; border:1.5px solid #51CF66; border-radius:10px; padding:2px 10px; font-size:0.84rem; font-weight:900;">✅ 本週已結案</span>
+          <div class="section-title" style="margin:0; font-size:1.15rem;">🏫 週三「學校」考試成績登記</div>
+          <span id="school-recorded-badge" class="hidden" style="background:#D3F9D8; color:#18643B; border:1.5px solid #51CF66; border-radius:10px; padding:2px 10px; font-size:0.84rem; font-weight:900;">✅ 本週已登記</span>
         </div>
 
         <div class="school-score-grid" id="school-score-grid">
@@ -1397,7 +1397,7 @@
 
     <div id="quiz-view" class="hidden">
       <div id="official-exam-bar" class="official-exam-bar hidden">
-        <span>🛡️ 正式週考計分中（離開或重整將自動作廢）</span>
+        <span>🛡️ 正式週考計分中</span>
         <span id="official-reward-hint">今日全對獎勵：+20分</span>
       </div>
 
@@ -1786,31 +1786,31 @@
       return `${mins} 分鐘`;
     }
 
-    function cleanPunctuationForCompare(str) {
+    // 鍵盤上有的符號：/ - ' 空格；其餘特殊符號（如 () （） ... … — – . 等）鍵盤沒有，用空格算對
+    function replaceMissingKeyboardSymbolsWithSpace(str) {
       return String(str || "")
+        .replace(/[^a-z0-9\u4e00-\u9fff\/\-' ]+/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function cleanPunctuationForCompare(str) {
+      return replaceMissingKeyboardSymbolsWithSpace(str)
         .toLowerCase()
-        .replace(/\.{2,}|…+/g, " ")
-        .replace(/[\(（][^\)）]*[\)）]/g, " ")
-        .replace(/[\(\)（）]/g, " ")
-        .replace(/[\/／]+/g, " ")
-        .replace(/[.]+$/g, "")
+        .replace(/[\/\-']/g, " ")
         .replace(/\s+/g, " ")
         .trim();
     }
 
     function normalizeForMatch(str) {
-      return String(str || "")
-        .trim()
-        .replace(/\.{2,}|…+/g, " ")
-        .replace(/\s+/g, " ")
+      return replaceMissingKeyboardSymbolsWithSpace(str)
         .replace(/ s\s*\/\s*b /gi, "sb")
         .replace(/ s\s*\/\s*t /gi, "st")
-        .replace(/[.]+$/g, "")
         .toLowerCase();
     }
 
     function expandTargetCandidates(targetWord) {
-      const raw = String(targetWord || "").trim().replace(/\s+/g, " ");
+      const raw = replaceMissingKeyboardSymbolsWithSpace(targetWord);
       const candidates = new Set();
 
       const addForms = (s) => {
@@ -1818,41 +1818,29 @@
         if (!base) return;
         candidates.add(normalizeForMatch(base));
         candidates.add(cleanPunctuationForCompare(base));
-        candidates.add(cleanPunctuationForCompare(base).replace(/\s+/g, ""));
       };
 
       addForms(raw);
 
-      const withoutEllipsis = raw.replace(/\.{2,}|…+/g, " ").replace(/\s+/g, " ").trim();
-      addForms(withoutEllipsis);
+      if (/[\/／]/.test(raw)) {
+        const parts = raw.split(/[\/／]+/).map(p => p.trim()).filter(Boolean);
+        parts.forEach(p => addForms(p));
 
-      const withoutParenContent = withoutEllipsis.replace(/[\(（][^\)）]*[\)）]/g, " ").replace(/\s+/g, " ").trim();
-      const unwrappedParenText = withoutEllipsis.replace(/[\(（]([^\)）]*)[\)）]/g, " $1 ").replace(/\s+/g, " ").trim();
-      addForms(withoutParenContent);
-      addForms(unwrappedParenText);
-
-      const slashSources = [raw, withoutEllipsis, withoutParenContent, unwrappedParenText];
-      slashSources.forEach(src => {
-        if (/[\/／]/.test(src)) {
-          const parts = src.split(/[\/／]+/).map(p => p.trim()).filter(Boolean);
-          parts.forEach(p => addForms(p));
-
-          const tokens = src.split(/\s+/);
-          if (tokens.length > 1 && /[\/／]/.test(tokens[tokens.length - 1])) {
-            const prefix = tokens.slice(0, -1).join(" ");
-            tokens[tokens.length - 1].split(/[\/／]+/).map(p => p.trim()).filter(Boolean).forEach(tail => {
-              addForms(`${prefix} ${tail}`);
-            });
-          }
+        const tokens = raw.split(/\s+/);
+        if (tokens.length > 1 && /[\/／]/.test(tokens[tokens.length - 1])) {
+          const prefix = tokens.slice(0, -1).join(" ");
+          tokens[tokens.length - 1].split(/[\/／]+/).map(p => p.trim()).filter(Boolean).forEach(tail => {
+            addForms(`${prefix} ${tail}`);
+          });
         }
-      });
+      }
 
       return Array.from(candidates).filter(Boolean);
     }
 
     function checkWordMatch(userInput, targetWord) {
       const rawUser = String(userInput || "").trim().replace(/\s+/g, " ");
-      const rawTarget = String(targetWord || "").trim().replace(/\s+/g, " ");
+      const rawTarget = replaceMissingKeyboardSymbolsWithSpace(targetWord);
 
       const normUser = normalizeForMatch(rawUser);
       const normTarget = normalizeForMatch(rawTarget);
@@ -1864,8 +1852,7 @@
       const candidateSet = new Set(expandTargetCandidates(rawTarget));
       const userForms = [
         normUser,
-        cleanPunctuationForCompare(rawUser),
-        cleanPunctuationForCompare(rawUser).replace(/\s+/g, "")
+        cleanPunctuationForCompare(rawUser)
       ].filter(Boolean);
 
       if (userForms.some(uf => candidateSet.has(uf))) {
@@ -1990,7 +1977,10 @@
         localStorage.removeItem("candy_weekly_mission");
       }
 
-      localRecords = filterRecentRecords(localRecords, 30).slice(0, 50);
+      localRecords = filterRecentRecords(
+        (localRecords || []).filter(r => !String(r.mode || "").includes("週三學校考")),
+        30
+      ).slice(0, 50);
       localStorage.setItem("candy_exam_records", JSON.stringify(localRecords));
 
       localRewardLogs = filterRecentRecords(localRewardLogs, 30).slice(0, 80);
@@ -1998,7 +1988,10 @@
     }
 
     let wordBank = JSON.parse(localStorage.getItem("candy_vocab_cache") || "null") || DEFAULT_WORDS;
-    let localRecords = filterRecentRecords(JSON.parse(localStorage.getItem("candy_exam_records") || "[]"), 30);
+    let localRecords = filterRecentRecords(
+      (JSON.parse(localStorage.getItem("candy_exam_records") || "[]") || []).filter(r => !String(r.mode || "").includes("週三學校考")),
+      30
+    );
     let localRewardLogs = filterRecentRecords(JSON.parse(localStorage.getItem("candy_reward_logs") || "[]"), 30);
     let cloudRecords = [];
     let cloudRewardLogs = [];
@@ -2066,7 +2059,7 @@
       hideAllViews();
       document.getElementById("setup-view").classList.remove("hidden");
       refreshHomeWeeklyStatus();
-      showToast("⚠️ 正式週考已作廢，請重新找家長解鎖");
+      showToast("⚠️ 正式週考已作廢");
     }
 
     window.addEventListener("popstate", () => {
@@ -2139,7 +2132,7 @@
         hideAllViews();
         document.getElementById("setup-view").classList.remove("hidden");
         refreshHomeWeeklyStatus();
-        alert("⚠️ 正式週考進行中切出畫面，本次考試已自動作廢！請重新找家長解鎖。");
+        alert("⚠️ 正式週考進行中切出畫面，本次考試已自動作廢！");
       }
     });
 
@@ -2417,11 +2410,12 @@
         if (rRes && rRes.ok) {
           const rData = await rRes.json();
           if (rData && rData.status === "ok" && Array.isArray(rData.records)) {
-            const freshRecs = filterRecentRecords(rData.records, 30);
+            const filteredRecs = rData.records.filter(r => !String(r.mode || "").includes("週三學校考"));
+            const freshRecs = filterRecentRecords(filteredRecs, 30);
             cloudRecords = freshRecs;
             localRecords = freshRecs.slice(0, 50);
             localStorage.setItem("candy_exam_records", JSON.stringify(localRecords));
-            applyDerivedPassFromRecords(cloudRecords);
+            applyDerivedPassFromRecords(rData.records);
           }
           if (rData && Array.isArray(rData.rewardLogs)) {
             const freshLogs = filterRecentRecords(rData.rewardLogs, 30);
@@ -2619,10 +2613,10 @@
       if (day === 0) return { key: "sun", label: "週日", points: 20, eligible: true };
       if (day === 1) return { key: "mon", label: "週一", points: 10, eligible: true };
       if (day === 2 && mins <= (21 * 60 + 30)) return { key: "tue", label: "週二 21:30前", points: 0, eligible: true };
-      if (day === 2) return { key: "tue_late", label: "週二已逾時 (21:30後)", points: 0, eligible: false };
-      if (day === 3) return { key: "wed", label: "週三正式考試日", points: 0, eligible: false };
-      if (day === 4) return { key: "thu", label: "週四結案維持期", points: 0, eligible: false };
-      return { key: "fri", label: "週五結案維持期", points: 0, eligible: false };
+      if (day === 2) return { key: "tue_late", label: "週二已逾時", points: 0, eligible: false };
+      if (day === 3) return { key: "wed", label: "週三考試日", points: 0, eligible: false };
+      if (day === 4) return { key: "thu", label: "週四", points: 0, eligible: false };
+      return { key: "fri", label: "週五", points: 0, eligible: false };
     }
 
     function renderMissionUI() {
@@ -2847,9 +2841,9 @@
       const todayInfo = getTodayRewardInfo();
       const hintEl = document.getElementById("official-reward-hint");
       if (!todayInfo.eligible) {
-        hintEl.textContent = `${todayInfo.label}（僅練習不發券）`;
+        hintEl.textContent = `${todayInfo.label}（不發券）`;
       } else if (weeklyMission.claimedDays && weeklyMission.claimedDays[todayInfo.key]) {
-        hintEl.textContent = `${todayInfo.label}獎勵已領過`;
+        hintEl.textContent = `${todayInfo.label}已領過`;
       } else {
         hintEl.textContent = `${todayInfo.label}全對獎勵：+${todayInfo.points}分`;
       }
@@ -2859,7 +2853,7 @@
 
     function submitSchoolExamResult(wrongCount, deltaMinutes) {
       if (weeklyMission.schoolRecorded || !weeklyMission.isActive) {
-        showToast("⚠️ 本週已登記或已結案！");
+        showToast("⚠️ 本週已登記或已結案");
         return;
       }
 
@@ -2872,12 +2866,12 @@
         5: "全錯 (-60分)"
       };
       const label = labelMap[wrongCount] || "";
-      if (!confirm(`確定為「${selectedStudent}」登記週三學校考試【${label}】並發送至 GamePass 嗎？`)) {
+      if (!confirm(`確定為「${selectedStudent}」登記週三學校考試【${label}】並同步 GamePass 嗎？`)) {
         return;
       }
 
       const statusEl = document.getElementById("school-sync-status");
-      statusEl.textContent = "⏳ 正在發送至 GamePass 與同步試算表...";
+      statusEl.textContent = "⏳ 同步中...";
       statusEl.style.color = "var(--sky-dark)";
 
       const lessonsStr = (weeklyMission.lessons || []).join(", ");
@@ -2906,23 +2900,9 @@
       const rType = deltaMinutes < 0 ? "PENALTY" : "VOUCHER";
       recordLocalRewardLog(selectedStudent, rType, deltaMinutes, `週三學校考(${label})`);
 
-      localRecords.unshift({
-        timestamp: formatNowWithWeekday(),
-        student: selectedStudent,
-        selectedLessons: lessonsStr || weeklyMission.weekId,
-        mode: `週三學校考 (${label})`,
-        totalQuestions: 0,
-        correctCount: 0,
-        score: deltaMinutes,
-        durationSec: 0,
-        wrongDetails: `同步 GamePass：${deltaMinutes >= 0 ? "+" + deltaMinutes : deltaMinutes} 分`
-      });
-      localRecords = filterRecentRecords(localRecords, 30).slice(0, 50);
-      localStorage.setItem("candy_exam_records", JSON.stringify(localRecords));
-
       refreshHomeWeeklyStatus();
       renderMissionUI();
-      statusEl.textContent = `✅ 已發送至 GamePass（${label}）！`;
+      statusEl.textContent = `✅ 已同步 GamePass（${label}）`;
       statusEl.style.color = "var(--mint-dark)";
 
       if (IS_GAS_ENV) {
@@ -3609,10 +3589,10 @@
           if (!weeklyMission.claimedDays[todayInfo.key] && todayInfo.points > 0) {
             pushDirectToGamePassFirebase("VOUCHER", todayInfo.points, `英文單字週考(${todayInfo.label}全對：${lessonsStr}) - ${selectedStudent}`);
             recordLocalRewardLog(selectedStudent, "VOUCHER", todayInfo.points, `英文單字週考(${todayInfo.label}全對：${lessonsStr})`);
-            rewardBanner.textContent = `🎁 恭喜全對！已直接發送 +${Number(todayInfo.points) || 0} 分獎勵券至 GamePass！`;
+            rewardBanner.textContent = `🎁 恭喜全對！已同步 +${Number(todayInfo.points) || 0} 分至 GamePass`;
             rewardBanner.classList.remove("hidden");
           } else if (todayInfo.key === "tue") {
-            rewardBanner.textContent = "🛡️ 週二 21:30 前全對過關（+0分，已解除本週扣分）！";
+            rewardBanner.textContent = "🛡️ 週二 21:30 前全對過關";
             rewardBanner.classList.remove("hidden");
           }
           weeklyMission.claimedDays[todayInfo.key] = true;
@@ -3621,18 +3601,18 @@
         refreshHomeWeeklyStatus();
       }
 
-      syncStatusEl.textContent = "⏳ 正在儲存成績到 Google 試算表...";
+      syncStatusEl.textContent = "⏳ 儲存成績中...";
       syncStatusEl.style.color = "var(--sky-dark)";
 
       if (IS_GAS_ENV) {
         google.script.run
           .withSuccessHandler(() => {
-            syncStatusEl.textContent = "✅ 成績已成功寫入 Google 試算表！";
+            syncStatusEl.textContent = "✅ 成績已儲存";
             syncStatusEl.style.color = "var(--mint-dark)";
           })
           .withFailureHandler(err => {
             console.error(err);
-            syncStatusEl.textContent = "❌ 雲端寫入失敗：" + err.message;
+            syncStatusEl.textContent = "❌ 儲存失敗：" + err.message;
             syncStatusEl.style.color = "var(--pink-dark)";
           })
           .submitExamData(payload);
@@ -3646,11 +3626,11 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        syncStatusEl.textContent = "✅ 成績已成功寫入 Google 試算表！";
+        syncStatusEl.textContent = "✅ 成績已儲存";
         syncStatusEl.style.color = "var(--mint-dark)";
       } catch (err) {
         console.error(err);
-        syncStatusEl.textContent = "❌ 雲端寫入失敗，已暫存於本機紀錄。";
+        syncStatusEl.textContent = "❌ 儲存失敗";
         syncStatusEl.style.color = "var(--pink-dark)";
       }
     }
@@ -3703,7 +3683,7 @@
                 單字：${wHtml} ｜ 詞性：${pHtml}
               </div>
             </div>
-            <button class="mini-chip" onclick="speakEnglishWord('${escapeHtml(item.wordObj.word).replace(/'/g, "\'")}')">🔊 發音</button>
+            <button class="mini-chip" onclick="speakEnglishWord('${escapeHtml(item.wordObj.word).replace(/'/g, "\\'")}')">🔊 發音</button>
           </div>
         `;
       }).join("");
@@ -3753,12 +3733,13 @@
 
     function applyCloudRecords(records, showAlert, rewardList) {
       if (Array.isArray(records)) {
-        const freshRecs = filterRecentRecords(records, 30);
+        const filteredRecs = records.filter(r => !String(r.mode || "").includes("週三學校考"));
+        const freshRecs = filterRecentRecords(filteredRecs, 30);
         cloudRecords = freshRecs;
         localRecords = freshRecs.slice(0, 50);
         localStorage.setItem("candy_exam_records", JSON.stringify(localRecords));
         renderHistoryList(cloudRecords);
-        applyDerivedPassFromRecords(cloudRecords);
+        applyDerivedPassFromRecords(records);
       }
       if (Array.isArray(rewardList)) {
         const freshLogs = filterRecentRecords(rewardList, 30);
@@ -3769,7 +3750,7 @@
       } else {
         renderRewardLogs(localRewardLogs);
       }
-      if (showAlert) showToast("✅ 已更新最新成績與發放紀錄");
+      if (showAlert) showToast("✅ 已更新紀錄");
     }
 
     async function loadHistoryRecords(showAlert = false) {
@@ -3786,7 +3767,7 @@
             }
           })
           .withFailureHandler(() => {
-            if (showAlert) showToast("ℹ️ 目前顯示本機紀錄");
+            if (showAlert) showToast("ℹ️ 顯示本機紀錄");
           })
           .getHistoryAndRewardData();
         return;
@@ -3799,7 +3780,7 @@
           applyCloudRecords(data.records, showAlert, data.rewardLogs || null);
         }
       } catch (err) {
-        if (showAlert) showToast("ℹ️ 目前顯示本機紀錄");
+        if (showAlert) showToast("ℹ️ 顯示本機紀錄");
       }
     }
 
@@ -3815,9 +3796,10 @@
 
     function renderHistoryList(records) {
       const listEl = document.getElementById("history-list");
-      const filtered = historyFilter === "ALL"
+      const filtered = (historyFilter === "ALL"
         ? records
-        : records.filter(r => String(r.student).trim() === historyFilter);
+        : records.filter(r => String(r.student).trim() === historyFilter))
+        .filter(r => !String(r.mode || "").includes("週三學校考"));
 
       if (!filtered || filtered.length === 0) {
         listEl.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-sub); font-weight:700;">目前還沒有成績紀錄喔！快去挑戰一場吧 🚀</div>`;
